@@ -1322,8 +1322,26 @@ document.addEventListener('DOMContentLoaded', () => {
     if (picker.value !== (room.game || '')) picker.value = room.game || '';
   }
 
+  function roomDelay() {
+    if (document.hidden) return 3000;
+    if (!room.guest || !room.game) return 1200;
+    const m = room.match;
+    const me = room.isHost ? 0 : 1;
+    if (m?.ready?.[me]) return 200;
+    if (m?.phase !== 'playing') return 800;
+    if (room.game === 'rtt') return 200;
+    const waiting = m.locked ? m.locked[me] : m.turn !== me;
+    return waiting ? 140 : 1000;
+  }
+
+  let changingRoom = false;
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && room && !changingRoom) requestRoom('status');
+  });
+
   async function requestRoom(action, value) {
     clearTimeout(poll);
+    changingRoom = action !== 'status';
     const id = ++requestId;
     const code = room?.code || control('Code').value.trim().toUpperCase();
     const sent = performance.now();
@@ -1336,6 +1354,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const data = await apiFetch('/api/lobby', {
         method: 'POST', headers: getAuthHeaders(), credentials: 'include',
+        signal: AbortSignal.timeout(action === 'status' ? 5000 : 10000),
         body: JSON.stringify({ action, code, game: picker.value, value,
           id: room?.match?.id ?? null, moves: room?.match?.moves })
       });
@@ -1349,11 +1368,11 @@ document.addEventListener('DOMContentLoaded', () => {
       control('Message').textContent = error.message;
     } finally {
       if (id === requestId) {
+        changingRoom = false;
         arena.busy(false);
         buttons.forEach(button => button.disabled = false);
         renderRoom();
-        if (room) poll = setTimeout(() => requestRoom('status'),
-          room.guest && room.game ? 800 : 2200);
+        if (room) poll = setTimeout(() => requestRoom('status'), roomDelay());
       }
     }
   }

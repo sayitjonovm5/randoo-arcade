@@ -56,6 +56,19 @@ test('independent instances share accounts, sessions and rankings without lost w
     assert.equal((await a.lobby(alice.token, { ...select, game: 'invalid' })).status, 400);
     await a.lobby(alice.token, select);
     assert.equal((await b.lobby(bob.token, { action: 'status' })).room.game, 'ttt');
+    const ready = { action: 'ready', code, game: 'ttt', id: null };
+    await Promise.all([a.lobby(alice.token, ready), b.lobby(bob.token, ready)]);
+    const { match } = (await a.lobby(alice.token, { action: 'status' })).room;
+    assert.equal(match.phase, 'playing');
+    const token = match.turn === 0 ? alice.token : bob.token;
+    const move = { ...ready, id: match.id, action: 'move', moves: 0 };
+    const results = await Promise.all([
+      a.lobby(token, { ...move, value: 0 }), b.lobby(token, { ...move, value: 1 })
+    ]);
+    assert.equal(results.filter(r => r.status === 409).length, 1);
+    const confirmed = (await b.lobby(bob.token, { action: 'status' })).room.match;
+    assert.equal(confirmed.moves, 1);
+    assert.equal(confirmed.board.filter(cell => cell !== null).length, 1);
     await b.lobby(bob.token, { action: 'leave', code });
     await b.lobby(bob.token, join);
     await a.lobby(alice.token, { action: 'leave', code });

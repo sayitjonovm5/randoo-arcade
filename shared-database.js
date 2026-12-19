@@ -33,6 +33,25 @@ function createDatabaseService({ pool, local, serverless = false } = {}) {
       id INTEGER PRIMARY KEY CHECK (id = 1), payload BYTEA NOT NULL
     )`).catch(error => { schemaReady = null; throw error; });
     await schemaReady;
+    // Read a committed snapshot without blocking another player's move.
+    // If a concurrent write wins, revalidate under the normal transaction lock.
+    if (method === 'lobby') {
+      const { rows } = await pool.query('SELECT payload FROM randoo_store WHERE id = 1');
+      const snapshot = rows[0]?.payload;
+      if (snapshot) {
+        const db = Object.create(TransactionDatabase.prototype);
+        db.data = decode(snapshot);
+        if (db.data?.meta?.resetVersion === EncryptedArcadeDB.DATA_RESET_VERSION) {
+          const result = db.lobby(...args);
+          if (!db.dirty) return result;
+          const saved = await pool.query(
+            'UPDATE randoo_store SET payload = $1 WHERE id = 1 AND payload = $2 RETURNING id',
+            [encode(db.data), snapshot]
+          );
+          if (saved.rows.length) return result;
+        }
+      }
+    }
     const client = await pool.connect();
     try {
       await client.query('BEGIN');

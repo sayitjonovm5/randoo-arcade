@@ -69,6 +69,15 @@ function createArena(root, send) {
       m.board.forEach((cell, i) => {
         const el = button(board, cell === null ? '' : 'XO'[cell], i, !myTurn || cell !== null);
         el.setAttribute('aria-label', 'Square ' + (i+1) + ' ' + (el.textContent || 'empty'));
+        if (!el.disabled) {
+          el.onclick = () => {
+            // Paint immediately. The next response confirms or replaces this mark.
+            el.textContent = 'XO'[me];
+            el.disabled = true;
+            previous = null;
+            send('move', i);
+          };
+        }
         if (m.line?.includes(i)) el.className = 'duel-hit';
       });
     } else if (game === 'guess') {
