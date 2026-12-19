@@ -212,13 +212,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // Theme Button Handling
   const themeToggleBtn = document.getElementById('themeToggleBtn');
   const themeIcon = document.getElementById('themeIcon');
-  let currentTheme = localStorage.getItem('randoo_theme') || 'dark';
+  let currentTheme = localStorage.getItem('randoo_theme') || 'light';
 
   function applyTheme(theme) {
     currentTheme = theme;
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('randoo_theme', theme);
-    if (themeIcon) themeIcon.textContent = theme === 'dark' ? '🌙' : '☀️';
+    if (themeIcon) paintLabel(themeIcon, theme === 'dark' ? '[moon]' : '[sun]');
   }
   applyTheme(currentTheme);
 
@@ -231,7 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Sound UI
   function updateSoundUI() {
-    soundIcon.textContent = sound.isMuted ? '🔇' : '🔊';
+    paintLabel(soundIcon, sound.isMuted ? '[mute]' : '[sound]');
   }
   updateSoundUI();
 
@@ -278,7 +278,7 @@ document.addEventListener('DOMContentLoaded', () => {
     thermalBar.style.background = 'linear-gradient(90deg, #4facfe, #ffb300, #ff3366)';
 
     rangeMarkerGuess.style.display = 'none';
-    hintEvenOddBtn.innerHTML = '🎲 Reveal Even/Odd';
+    hintEvenOddBtn.innerHTML = '<img class="art" src="../art/die.svg" alt=""> Reveal Even/Odd';
     hintEvenOddBtn.disabled = false;
     updateRangeBar();
     updateMidpointHint();
@@ -309,19 +309,19 @@ document.addEventListener('DOMContentLoaded', () => {
     thermalBar.style.width = `${percent}%`;
 
     if (diff === 0) {
-      thermalStatus.textContent = '🎯 Bullseye! Exact Match!';
+      paintLabel(thermalStatus, '[target] Bullseye! Exact Match!');
       thermalBar.style.background = 'var(--accent-green)';
     } else if (diff <= Math.max(2, Math.floor(totalRange * 0.04))) {
-      thermalStatus.textContent = '🔥 BOILING HOT! Extremely close!';
+      paintLabel(thermalStatus, '[flame] BOILING HOT! Extremely close!');
       thermalBar.style.background = '#ff0055';
     } else if (diff <= Math.max(4, Math.floor(totalRange * 0.12))) {
-      thermalStatus.textContent = '🌡️ Very Warm! You are right around it!';
+      paintLabel(thermalStatus, '[temp] Very Warm! You are right around it!');
       thermalBar.style.background = '#ff9900';
     } else if (diff <= Math.floor(totalRange * 0.28)) {
-      thermalStatus.textContent = '❄️ Lukewarm to Cold.';
+      paintLabel(thermalStatus, '[snow] Lukewarm to Cold.');
       thermalBar.style.background = '#00f2fe';
     } else {
-      thermalStatus.textContent = '🧊 Freezing Cold! Far off.';
+      paintLabel(thermalStatus, '[cold] Freezing Cold! Far off.');
       thermalBar.style.background = '#3a86ff';
     }
   }
@@ -333,7 +333,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     historyChips.innerHTML = guessHistory.map(item => {
-      let icon = item.type === 'low' ? '▲' : item.type === 'high' ? '▼' : '★';
+      let icon = item.type === 'low' ? '<img class="art" src="../art/up.svg" alt="">' : item.type === 'high' ? '<img class="art" src="../art/down.svg" alt="">' : '<img class="art" src="../art/star.svg" alt="">';
       return `<span class="history-chip ${item.type}">${item.val} ${icon}</span>`;
     }).join('');
   }
@@ -376,9 +376,9 @@ document.addEventListener('DOMContentLoaded', () => {
       secretBox.classList.add('revealed');
       boxContent.textContent = secret;
 
-      let compliment = attempts <= parTries ? '🌟 Genius Binary Search!' : '🎉 Well Done!';
+      let compliment = attempts <= parTries ? '[star] Great guessing!' : '[party] Well Done!';
       answerEl.className = 'feedback-message correct';
-      answerEl.textContent = `${compliment} You discovered the secret ${secret} in ${attempts} tries!`;
+      paintLabel(answerEl, `${compliment} You discovered the secret ${secret} in ${attempts} tries!`);
 
       guessHistory.push({ val, type: 'correct' });
       renderHistory();
@@ -447,11 +447,11 @@ document.addEventListener('DOMContentLoaded', () => {
   hintEvenOddBtn.addEventListener('click', () => {
     if (gameOver) return;
     const isEven = secret % 2 === 0;
-    hintEvenOddBtn.innerHTML = `🎲 Secret is <strong>${isEven ? 'EVEN' : 'ODD'}</strong>`;
+    hintEvenOddBtn.innerHTML = `<img class="art" src="../art/die.svg" alt=""> Secret is <strong>${isEven ? 'EVEN' : 'ODD'}</strong>`;
     hintEvenOddBtn.disabled = true;
-    answer.textContent = `💡 Clue: Secret number is ${isEven ? 'EVEN' : 'ODD'}!`;
-    answer.className = 'feedback-message';
-    audio.playPop();
+    paintLabel(answerEl, `[bulb] Clue: Secret number is ${isEven ? 'EVEN' : 'ODD'}!`);
+    answerEl.className = 'feedback-message';
+    sound.playTone(520, 'sine', 0.1);
   });
 
   // Restart Round

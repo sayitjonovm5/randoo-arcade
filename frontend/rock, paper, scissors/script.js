@@ -284,8 +284,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const matchStatusText = document.getElementById('matchStatusText');
   const playerHandCard = document.getElementById('playerHandCard');
   const cpuHandCard = document.getElementById('cpuHandCard');
-  const playerHandEmoji = document.getElementById('playerHandEmoji');
-  const cpuHandEmoji = document.getElementById('cpuHandEmoji');
+  const playerHandArt = document.getElementById('playerHandArt');
+  const cpuHandArt = document.getElementById('cpuHandArt');
   const countdownText = document.getElementById('countdownText');
   const resultPill = document.getElementById('resultPill');
   const streakCount = document.getElementById('streakCount');
@@ -300,11 +300,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const mobDesc = document.getElementById('mobDesc');
   const mobPlayAgainBtn = document.getElementById('mobPlayAgainBtn');
 
-  // Emojis dictionary
-  const emojis = {
-    rock: '✊',
-    paper: '✋',
-    scissors: '✌️'
+  // Arts dictionary
+  const artworks = {
+    rock: '[rock]',
+    paper: '[paper]',
+    scissors: '[scissors]'
   };
 
   // Game State
@@ -319,13 +319,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // Theme Button Handling
   const themeToggleBtn = document.getElementById('themeToggleBtn');
   const themeIcon = document.getElementById('themeIcon');
-  let currentTheme = localStorage.getItem('randoo_theme') || 'dark';
+  let currentTheme = localStorage.getItem('randoo_theme') || 'light';
 
   function applyTheme(theme) {
     currentTheme = theme;
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('randoo_theme', theme);
-    if (themeIcon) themeIcon.textContent = theme === 'dark' ? '🌙' : '☀️';
+    if (themeIcon) paintLabel(themeIcon, theme === 'dark' ? '[moon]' : '[sun]');
   }
   applyTheme(currentTheme);
 
@@ -338,7 +338,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Sound UI
   function updateSoundUI() {
-    soundIcon.textContent = audio.isMuted ? '🔇' : '🔊';
+    paintLabel(soundIcon, audio.isMuted ? '[mute]' : '[sound]');
   }
   updateSoundUI();
 
@@ -406,8 +406,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Reset visual cards
     playerHandCard.className = 'hand-card shaking-player';
     cpuHandCard.className = 'hand-card shaking-cpu';
-    playerHandEmoji.textContent = '✊';
-    cpuHandEmoji.textContent = '✊';
+    paintLabel(playerHandArt, '[rock]');
+    paintLabel(cpuHandArt, '[rock]');
 
     resultPill.className = 'duel-result-pill';
     resultPill.textContent = 'Clashing...';
@@ -433,8 +433,8 @@ document.addEventListener('DOMContentLoaded', () => {
     cpuHandCard.classList.remove('shaking-cpu');
 
     // Reveal choices
-    playerHandEmoji.textContent = emojis[playerChoice];
-    cpuHandEmoji.textContent = emojis[cpuChoice];
+    paintLabel(playerHandArt, artworks[playerChoice]);
+    paintLabel(cpuHandArt, artworks[cpuChoice]);
 
     const result = evaluateWinner(playerChoice, cpuChoice);
     totalRounds++;
@@ -448,7 +448,7 @@ document.addEventListener('DOMContentLoaded', () => {
       playerHandCard.classList.add('win-highlight');
       cpuHandCard.classList.add('lose-highlight');
       resultPill.className = 'duel-result-pill win';
-      resultPill.textContent = '🎉 You Won!';
+      paintLabel(resultPill, '[party] You Won!');
       audio.playWin();
       recordRPSPlayed(true);
 
@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', () => {
       playerHandCard.classList.add('lose-highlight');
       cpuHandCard.classList.add('win-highlight');
       resultPill.className = 'duel-result-pill loss';
-      resultPill.textContent = '💀 CPU Won!';
+      paintLabel(resultPill, '[skull] CPU Won!');
       audio.playLoss();
       recordRPSPlayed(false);
 
@@ -469,7 +469,7 @@ document.addEventListener('DOMContentLoaded', () => {
       playerHandCard.classList.add('tie-highlight');
       cpuHandCard.classList.add('tie-highlight');
       resultPill.className = 'duel-result-pill tie';
-      resultPill.textContent = "🤝 It's a Tie!";
+      paintLabel(resultPill, "[tie] It's a Tie!");
       audio.playTie();
     }
 
@@ -485,14 +485,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isPlayerWin) {
           confetti.burst(120);
           audio.playWin();
-          countdownText.textContent = '🏆 VICTORY!';
+          paintLabel(countdownText, '[trophy] VICTORY!');
           resultPill.className = 'duel-result-pill win';
-          resultPill.textContent = `🏆 Match Won (${playerScore} - ${cpuScore})`;
-          matchStatusText.textContent = '🏆 Match Completed (You Won!)';
+          paintLabel(resultPill, `[trophy] Match Won (${playerScore} - ${cpuScore})`);
+          paintLabel(matchStatusText, '[trophy] Match Completed (You Won!)');
 
           if (matchOverBanner && mobBadge && mobTitle && mobDesc) {
             mobBadge.className = 'mob-badge win';
-            mobBadge.textContent = '🏆 MATCH CHAMPION';
+            paintLabel(mobBadge, '[trophy] MATCH CHAMPION');
             mobTitle.textContent = 'Championship Victory!';
             mobDesc.textContent = `Spectacular! You defeated the ${cpuName.textContent} ${playerScore} to ${cpuScore} in ${matchMode.options[matchMode.selectedIndex].text}!`;
             matchOverBanner.style.display = 'block';
@@ -500,14 +500,14 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         } else {
           audio.playLoss();
-          countdownText.textContent = '💀 DEFEAT!';
+          paintLabel(countdownText, '[skull] DEFEAT!');
           resultPill.className = 'duel-result-pill loss';
-          resultPill.textContent = `💀 Match Lost (${cpuScore} - ${playerScore})`;
-          matchStatusText.textContent = '💀 Match Completed (CPU Won)';
+          paintLabel(resultPill, `[skull] Match Lost (${cpuScore} - ${playerScore})`);
+          paintLabel(matchStatusText, '[skull] Match Completed (CPU Won)');
 
           if (matchOverBanner && mobBadge && mobTitle && mobDesc) {
             mobBadge.className = 'mob-badge loss';
-            mobBadge.textContent = '💀 MATCH DEFEATED';
+            paintLabel(mobBadge, '[skull] MATCH DEFEATED');
             mobTitle.textContent = 'Match Defeat!';
             mobDesc.textContent = `The ${cpuName.textContent} defeated you ${cpuScore} to ${playerScore}. Ready for redemption?`;
             matchOverBanner.style.display = 'block';
@@ -546,8 +546,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     playerHandCard.className = 'hand-card';
     cpuHandCard.className = 'hand-card';
-    playerHandEmoji.textContent = '❔';
-    cpuHandEmoji.textContent = '❔';
+    paintLabel(playerHandArt, '[unknown]');
+    paintLabel(cpuHandArt, '[unknown]');
 
     countdownText.textContent = 'Ready!';
     resultPill.className = 'duel-result-pill';

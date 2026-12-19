@@ -200,13 +200,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // Theme Button Handling
   const themeToggleBtn = document.getElementById('themeToggleBtn');
   const themeIcon = document.getElementById('themeIcon');
-  let currentTheme = localStorage.getItem('randoo_theme') || 'dark';
+  let currentTheme = localStorage.getItem('randoo_theme') || 'light';
 
   function applyTheme(theme) {
     currentTheme = theme;
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('randoo_theme', theme);
-    if (themeIcon) themeIcon.textContent = theme === 'dark' ? '🌙' : '☀️';
+    if (themeIcon) paintLabel(themeIcon, theme === 'dark' ? '[moon]' : '[sun]');
   }
   applyTheme(currentTheme);
 
@@ -219,7 +219,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Sound UI
   function updateSoundUI() {
-    soundIcon.textContent = audio.isMuted ? '🔇' : '🔊';
+    paintLabel(soundIcon, audio.isMuted ? '[mute]' : '[sound]');
   }
   updateSoundUI();
 
@@ -323,16 +323,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const maxCount = Math.max(...Object.values(counts));
 
     if (maxCount === values.length && values.length >= 2) {
-      patternBadge.textContent = values.length >= 5 ? '🏆 YAHTZEE! All Matching!' : '✨ All Matching!';
+      paintLabel(patternBadge, values.length >= 5 ? '[trophy] YAHTZEE! All Matching!' : '[spark] All Matching!');
       patternBadge.classList.remove('hidden');
       audio.playFanfare();
       confetti.burst(80);
     } else if (maxCount >= 3) {
-      patternBadge.textContent = '🔥 Triples or More!';
+      paintLabel(patternBadge, '[flame] Triples or More!');
       patternBadge.classList.remove('hidden');
       audio.playFanfare();
     } else if (maxCount === 2) {
-      patternBadge.textContent = '🎲 Doubles!';
+      paintLabel(patternBadge, '[die] Doubles!');
       patternBadge.classList.remove('hidden');
     }
   }

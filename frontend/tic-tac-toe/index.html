@@ -3,32 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tic-Tac-Toe Neon — Randoo Arcade</title>
-  <link rel="shortcut icon" href="icon.png" type="image/x-icon">
+  <title>Tic-Tac-Toe — Randoo Arcade</title>
+  <link rel="icon" href="../art/ttt.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../art.css">
+  <script src="../art.js" defer></script>
 </head>
 <body>
   <!-- Navigation Header -->
   <header class="game-nav">
     <a href="../index.html" class="nav-back" title="Return to Arcade Hub">
-      <img src="../home_icon.png" alt="Home" class="nav-home-icon">
+      <img src="../art/home.svg" alt="Home" class="nav-home-icon">
       <span>Arcade Hub</span>
     </a>
     <div class="nav-title">
-      <span class="nav-icon">⚔️</span>
-      <span>Tic-Tac-Toe Neon</span>
+      <span class="nav-icon"><img class="art" src="../art/ttt.svg" alt=""></span>
+      <span>Tic-Tac-Toe</span>
     </div>
     <div class="nav-actions">
       <button id="themeToggleBtn" class="nav-btn" title="Toggle Theme">
-        <span id="themeIcon">🌙</span>
+        <span id="themeIcon"><img class="art" src="../art/moon.svg" alt=""></span>
       </button>
       <button id="soundToggleBtn" class="nav-btn" title="Toggle Sound">
-        <span id="soundIcon">🔊</span>
+        <span id="soundIcon"><img class="art" src="../art/sound.svg" alt=""></span>
       </button>
-      <button id="helpBtn" class="nav-btn" title="How to Play">❓</button>
+      <button id="helpBtn" class="nav-btn" aria-label="How to play" title="How to Play"><img class="art" src="../art/help.svg" alt=""></button>
     </div>
   </header>
 
@@ -40,10 +42,10 @@
         <div class="setting-item">
           <label for="opponentSelect">Mode:</label>
           <select id="opponentSelect">
-            <option value="minimax">🤖 Master AI (Unbeatable)</option>
-            <option value="medium">🧠 Tactical AI (Medium)</option>
-            <option value="easy">🎲 Casual AI (Easy)</option>
-            <option value="pvp">👥 2 Players (Local)</option>
+            <option value="minimax">Expert (unbeatable)</option>
+            <option value="medium">Tactical AI (Medium)</option>
+            <option value="easy">Casual AI (Easy)</option>
+            <option value="pvp">2 Players (Local)</option>
           </select>
         </div>
         <div class="setting-item">
@@ -73,7 +75,7 @@
 
       <!-- Turn & Game Status Banner -->
       <div class="status-banner" id="statusBanner">
-        <span class="status-icon" id="statusIcon">⚡</span>
+        <span class="status-icon" id="statusIcon"><img class="art" src="../art/bolt.svg" alt=""></span>
         <span class="status-text" id="statusText">X's Turn</span>
       </div>
 
@@ -100,7 +102,7 @@
       <!-- Controls -->
       <div class="board-controls">
         <button id="resBtn" class="btn primary-btn">
-          <img src="icons8-reset-96.png" alt="Reset" class="btn-icon">
+          <img src="../art/refresh.svg" alt="Reset" class="btn-icon">
           <span>New Game</span>
         </button>
       </div>
@@ -115,10 +117,10 @@
   <!-- Help Modal -->
   <div id="helpModal" class="modal hidden">
     <div class="modal-card">
-      <h2>How to Play Tic-Tac-Toe Neon</h2>
+      <h2>How to Play Tic-Tac-Toe</h2>
       <p>1. Players take turns placing their mark (<strong>X</strong> or <strong>O</strong>) on an empty grid cell.</p>
       <p>2. The first player to align 3 matching marks horizontally, vertically, or diagonally wins!</p>
-      <p>3. <strong>Master AI</strong> implements recursive Minimax search and plays mathematically optimal moves.</p>
+      <p>3. <strong>Master AI</strong> always finds the best move. Can you force a draw?</p>
       <p>4. Switch to <strong>Tactical AI</strong> or <strong>2 Players Local</strong> to play with friends!</p>
       <button id="closeHelpBtn" class="btn primary-btn">Start Match!</button>
     </div>

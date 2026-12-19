@@ -289,7 +289,7 @@ body {
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.hand-emoji {
+.hand-artwork {
   font-size: 2.8rem;
   user-select: none;
   transition: transform 0.2s ease;
@@ -314,11 +314,11 @@ body {
   100% { transform: translateY(0) rotate(0deg); }
 }
 
-.hand-card.shaking-player .hand-emoji {
+.hand-card.shaking-player .hand-artwork {
   animation: shakePlayer 0.35s infinite ease-in-out;
 }
 
-.hand-card.shaking-cpu .hand-emoji {
+.hand-card.shaking-cpu .hand-artwork {
   animation: shakeCpu 0.35s infinite ease-in-out;
 }
 
@@ -573,7 +573,7 @@ body {
   cursor: not-allowed;
 }
 
-.move-emoji {
+.move-artwork {
   font-size: 2.2rem;
 }
 
@@ -747,7 +747,7 @@ body {
     height: 80px;
   }
 
-  .hand-emoji {
+  .hand-artwork {
     font-size: 2.1rem;
   }
 
@@ -759,7 +759,7 @@ body {
     padding: 0.75rem 0.35rem;
   }
 
-  .move-emoji {
+  .move-artwork {
     font-size: 1.7rem;
   }
 

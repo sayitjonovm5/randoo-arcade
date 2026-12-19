@@ -3,32 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Number Range Guesser — Randoo Arcade</title>
-  <link rel="shortcut icon" href="guess.png" type="image/x-icon">
+  <title>Number Guesser — Randoo Arcade</title>
+  <link rel="icon" href="../art/numbers.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../art.css">
+  <script src="../art.js" defer></script>
 </head>
 <body>
   <!-- Top Navigation Bar -->
   <header class="game-nav">
     <a href="../index.html" class="nav-back" title="Return to Arcade Hub">
-      <img src="../home_icon.png" alt="Home" class="nav-home-icon">
+      <img src="../art/home.svg" alt="Home" class="nav-home-icon">
       <span>Arcade Hub</span>
     </a>
     <div class="nav-title">
-      <span class="nav-game-icon">🔢</span>
+      <span class="nav-game-icon"><img class="art" src="../art/numbers.svg" alt=""></span>
       <span>Number Guesser</span>
     </div>
     <div class="nav-actions">
       <button id="themeToggleBtn" class="nav-btn" title="Toggle Theme">
-        <span id="themeIcon">🌙</span>
+        <span id="themeIcon"><img class="art" src="../art/moon.svg" alt=""></span>
       </button>
       <button id="soundToggleBtn" class="nav-btn" title="Toggle Sound">
-        <span id="soundIcon">🔊</span>
+        <span id="soundIcon"><img class="art" src="../art/sound.svg" alt=""></span>
       </button>
-      <button id="helpBtn" class="nav-btn" title="How to Play">❓</button>
+      <button id="helpBtn" class="nav-btn" aria-label="How to play" title="How to Play"><img class="art" src="../art/help.svg" alt=""></button>
     </div>
   </header>
 
@@ -47,7 +49,7 @@
           <span class="box-question" id="boxContent">?</span>
         </div>
         <h1 class="prompt-heading" id="promptHeading">I'm thinking of a number between 1 and 50</h1>
-        <p class="prompt-sub">Can you deduce it using thermal radar & optimal logic?</p>
+        <p class="prompt-sub">Use the hot and cold clues to narrow it down.</p>
       </div>
 
       <!-- Range Visualizer Slider -->
@@ -80,7 +82,7 @@
           <input type="number" id="guessInput" class="guess-input" placeholder="Enter guess..." autocomplete="off" autofocus>
           <button type="submit" id="submitBtn" class="btn primary-btn">
             <span>Submit</span>
-            <span class="btn-arrow">⏎</span>
+            <span class="btn-arrow"><img class="art" src="../art/enter.svg" alt=""></span>
           </button>
         </div>
       </form>
@@ -93,10 +95,10 @@
       <!-- Quick Action Hints -->
       <div class="hints-row">
         <button type="button" id="hintOptimalBtn" class="hint-pill">
-          💡 Suggest Midpoint: <strong id="hintMidpoint">25</strong>
+          <img class="art" src="../art/bulb.svg" alt=""> Suggest Midpoint: <strong id="hintMidpoint">25</strong>
         </button>
         <button type="button" id="hintEvenOddBtn" class="hint-pill">
-          🎲 Reveal Even/Odd
+          <img class="art" src="../art/die.svg" alt=""> Reveal Even/Odd
         </button>
       </div>
 
@@ -127,7 +129,7 @@
       <!-- Controls -->
       <div class="card-controls">
         <button type="button" id="restartBtn" class="btn secondary-btn">
-          <span>🔄 New Round</span>
+          <span><img class="art" src="../art/refresh.svg" alt=""> New Round</span>
         </button>
       </div>
 

@@ -518,7 +518,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentUser = null;
   let activeLbSort = 'wins';
   let authMode = 'login';
-  let currentTheme = localStorage.getItem('randoo_theme') || 'dark';
+  let currentTheme = localStorage.getItem('randoo_theme') || 'light';
 
   // Header & Theme Elements
   const themeToggleBtn = document.getElementById('themeToggleBtn');
@@ -604,11 +604,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (themeIcon && themeText) {
       if (theme === 'light') {
-        themeIcon.textContent = '☀️';
+        paintLabel(themeIcon, '[sun]');
         themeText.textContent = 'Light';
         if (themeToggleBtn) themeToggleBtn.title = 'Switch to Dark Theme';
       } else {
-        themeIcon.textContent = '🌙';
+        paintLabel(themeIcon, '[moon]');
         themeText.textContent = 'Dark';
         if (themeToggleBtn) themeToggleBtn.title = 'Switch to Light Theme';
       }
@@ -629,10 +629,10 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateSoundUI() {
     if (!soundIcon || !soundToggleBtn) return;
     if (audio.isMuted) {
-      soundIcon.textContent = '🔇';
+      paintLabel(soundIcon, '[mute]');
       soundToggleBtn.classList.add('muted');
     } else {
-      soundIcon.textContent = '🔊';
+      paintLabel(soundIcon, '[sound]');
       soundToggleBtn.classList.remove('muted');
     }
   }
@@ -733,7 +733,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (dropdownAvatar) {
           dropdownAvatar.classList.remove('hidden');
-          dropdownAvatar.textContent = currentUser.username ? currentUser.username.charAt(0).toUpperCase() : '👾';
+          dropdownAvatar.textContent = currentUser.username ? currentUser.username.charAt(0).toUpperCase() : '?';
         }
       }
 
@@ -1007,7 +1007,7 @@ document.addEventListener('DOMContentLoaded', () => {
     togglePasswordBtn.addEventListener('click', () => {
       const isPwd = authPassword.type === 'password';
       authPassword.type = isPwd ? 'text' : 'password';
-      togglePasswordBtn.textContent = isPwd ? '🙈' : '👁️';
+      paintLabel(togglePasswordBtn, isPwd ? '[hidden]' : '[eye]');
     });
   }
 
@@ -1151,11 +1151,11 @@ document.addEventListener('DOMContentLoaded', () => {
     leaderboardBody.innerHTML = players.map(p => {
       let rankHtml = '';
       if (p.rank === 1) {
-        rankHtml = '<span class="rank-badge rank-gold" title="1st Place Champion">🥇</span>';
+        rankHtml = '<span class="rank-badge rank-gold" title="1st Place Champion"><img class="art" src="art/gold.svg" alt=""></span>';
       } else if (p.rank === 2) {
-        rankHtml = '<span class="rank-badge rank-silver" title="2nd Place">🥈</span>';
+        rankHtml = '<span class="rank-badge rank-silver" title="2nd Place"><img class="art" src="art/silver.svg" alt=""></span>';
       } else if (p.rank === 3) {
-        rankHtml = '<span class="rank-badge rank-bronze" title="3rd Place">🥉</span>';
+        rankHtml = '<span class="rank-badge rank-bronze" title="3rd Place"><img class="art" src="art/bronze.svg" alt=""></span>';
       } else {
         rankHtml = `<span class="rank-standard">#${p.rank}</span>`;
       }

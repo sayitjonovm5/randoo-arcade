@@ -5,11 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Randoo Arcade — Modern Mini-Games Collection</title>
   <meta name="description" content="Play remastered arcade mini-games with smart AI, modern physics, and responsive design across all devices.">
-  <link rel="shortcut icon" href="icon.png" type="image/x-icon">
+  <link rel="icon" href="art/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="art.css">
+  <script src="art.js" defer></script>
 </head>
 <body>
   <!-- Animated Background Canvas -->
@@ -21,30 +23,30 @@
     <div class="header-inner">
       <a href="index.html" class="brand">
         <div class="brand-icon">
-          <img src="icon.png" alt="Randoo Logo" class="brand-logo">
+          <img src="art/logo.svg" alt="Randoo Logo" class="brand-logo">
         </div>
         <div class="brand-text">
           <span class="brand-title">RANDOO</span>
-          <span class="brand-badge">ARCADE v2.0</span>
+          <span class="brand-badge">ARCADE</span>
         </div>
       </a>
 
       <div class="header-actions">
         <!-- Theme Toggle Button (Dark / Light) -->
         <button id="themeToggleBtn" class="action-btn" title="Toggle Dark / Light Theme" aria-label="Toggle Theme">
-          <span id="themeIcon">🌙</span>
+          <span id="themeIcon"><img class="art" src="art/moon.svg" alt=""></span>
           <span class="btn-text" id="themeText">Dark</span>
         </button>
 
         <!-- Sound Toggle Button -->
         <button id="soundToggleBtn" class="action-btn" title="Toggle Sound Effects" aria-label="Toggle Sound">
-          <span id="soundIcon">🔊</span>
+          <span id="soundIcon"><img class="art" src="art/sound.svg" alt=""></span>
           <span class="btn-text">Sound</span>
         </button>
 
         <!-- Reset Stats Button -->
         <button id="resetStatsBtn" class="action-btn secondary" title="Reset Arcade Stats" aria-label="Reset Statistics">
-          <span>🔄</span>
+          <span><img class="art" src="art/refresh.svg" alt=""></span>
           <span class="btn-text">Reset</span>
         </button>
 
@@ -53,11 +55,11 @@
           <!-- Guest State: Distinct Log In and Register buttons -->
           <div class="guest-auth-actions" id="guestAuthActions">
             <button id="loginBtn" class="action-btn user-btn" title="Sign In to your account" aria-label="Log In">
-              <span>🔑</span>
+              <span><img class="art" src="art/key.svg" alt=""></span>
               <span class="btn-text">Log In</span>
             </button>
             <button id="registerBtn" class="action-btn register-btn" title="Create a new account" aria-label="Register">
-              <span>📝</span>
+              <span><img class="art" src="art/join.svg" alt=""></span>
               <span class="btn-text">Register</span>
             </button>
           </div>
@@ -66,16 +68,16 @@
           <button id="authBtn" class="action-btn user-btn logged-in hidden" title="Account Settings" aria-label="Account">
             <div class="header-avatar-badge" id="headerAvatarBadge">
               <img id="headerAvatarImg" class="header-avatar-img hidden" src="" alt="User Avatar">
-              <span id="authIcon" class="header-avatar-icon">👾</span>
+              <span id="authIcon" class="header-avatar-icon"><img class="art" src="art/logo.svg" alt=""></span>
             </div>
             <span class="btn-text" id="authBtnText">Player</span>
-            <span class="header-dropdown-arrow" aria-hidden="true">▾</span>
+            <span class="header-dropdown-arrow" aria-hidden="true"><img class="art" src="art/down.svg" alt=""></span>
           </button>
           <div id="userDropdown" class="user-dropdown hidden">
             <div class="user-dropdown-header">
               <div class="dropdown-avatar-wrap" id="dropdownAvatarWrap">
                 <img id="dropdownAvatarImg" class="dropdown-avatar-img hidden" src="" alt="Profile Photo">
-                <span class="user-avatar-badge" id="dropdownAvatar">👾</span>
+                <span class="user-avatar-badge" id="dropdownAvatar"><img class="art" src="art/logo.svg" alt=""></span>
               </div>
               <div class="user-dropdown-info">
                 <span class="dropdown-username" id="dropdownUsername">Player</span>
@@ -94,7 +96,7 @@
             </div>
             <div class="user-dropdown-divider"></div>
             <button id="logoutBtn" class="dropdown-item danger">
-              <span>🚪</span> Sign Out
+              <span><img class="art" src="art/exit.svg" alt=""></span> Sign Out
             </button>
           </div>
         </div>
@@ -105,24 +107,22 @@
   <!-- Hero Section -->
   <main class="main-content">
     <section class="hero-section">
-      <div class="hero-badge">🎮 6 REMASTERED CLASSIC GAMES</div>
-      <h1 class="hero-title">Step Into The <span class="gradient-text">Randoo Arcade</span></h1>
-      <p class="hero-subtitle">
-        A completely redesigned collection of arcade mini-games, logic puzzles, and reflex benchmarks — upgraded with smart AI, real physics, sleek aesthetics, and responsive mobile-ready gameplay.
-      </p>
+      <div class="hero-badge"><img class="art" src="art/controller.svg" alt=""> Six arcade favorites</div>
+      <h1 class="hero-title">Ready to <span class="gradient-text">play?</span></h1>
+      <p class="hero-subtitle">Pick a game for a solo round, or invite a friend to play all six.</p>
 
       <!-- Global Stats Tracker Bar -->
       <div class="stats-bar" id="globalStatsBar">
         <div class="stat-card">
-          <span class="stat-value" id="statTotalPlayed">0</span>
+          <img class="art" src="art/controller.svg" alt=""><span class="stat-value" id="statTotalPlayed">0</span>
           <span class="stat-label">Games Played</span>
         </div>
         <div class="stat-card">
-          <span class="stat-value" id="statTotalWins">0</span>
+          <img class="art" src="art/trophy.svg" alt=""><span class="stat-value" id="statTotalWins">0</span>
           <span class="stat-label">Total Victories</span>
         </div>
         <div class="stat-card">
-          <span class="stat-value" id="statFavoriteGame">Rock Paper Scissors</span>
+          <img class="art" src="art/crown.svg" alt=""><span class="stat-value" id="statFavoriteGame">Rock Paper Scissors</span>
           <span class="stat-label">Top Played</span>
         </div>
       </div>
@@ -130,7 +130,7 @@
       <section id="lobby" aria-labelledby="lobbyTitle">
         <div class="room-row">
           <div>
-            <h2 id="lobbyTitle">Two-player lobby</h2>
+            <h2 id="lobbyTitle"><img class="art" src="art/people.svg" alt=""> Two-player lobby</h2>
             <p id="roomHint">Sign in to host or join a private lobby.</p>
           </div>
           <button id="roomLogin">Sign in</button>
@@ -163,7 +163,7 @@
           <button class="filter-tab" data-category="luck" role="tab">Luck & Numbers (2)</button>
         </div>
         <div class="search-box">
-          <span class="search-icon">🔍</span>
+          <span class="search-icon"><img class="art" src="art/search.svg" alt=""></span>
           <input type="text" id="gameSearch" placeholder="Search games by name or feature..." aria-label="Search games">
         </div>
       </div>
@@ -179,27 +179,25 @@
             <img src="banner_rps.svg" alt="Rock Paper Scissors Banner" class="card-img" loading="lazy">
             <span class="category-pill reflex">Reflex & Strategy</span>
             <div class="card-overlay">
-              <span class="play-hint">Play Duel ▶</span>
+              <span class="play-hint">Play Duel <img class="art" src="art/play.svg" alt=""></span>
             </div>
           </a>
           <div class="card-body">
             <div class="card-header">
               <h2 class="card-title">Rock Paper Scissors</h2>
-              <span class="game-badge ai">Smart AI</span>
+              <span class="game-badge ai">Best of five</span>
             </div>
-            <p class="card-desc">
-              Battle an intelligent Markov-chain AI that learns your subconscious move patterns, or battle in Tournament Best-of-5 and Endless Gauntlet modes.
-            </p>
+            <p class="card-desc">Can you bluff your way to three wins? Face a rival that learns your moves, or go for a streak.</p>
             <div class="card-tags">
-              <span class="tag">🧠 Predictive AI</span>
-              <span class="tag">🏆 Tournaments</span>
-              <span class="tag">✨ 3-2-1 Duel</span>
+              <span class="tag"><img class="art" src="art/brain.svg" alt=""> Mind games</span>
+              <span class="tag"><img class="art" src="art/trophy.svg" alt=""> Tournaments</span>
+              <span class="tag"><img class="art" src="art/spark.svg" alt=""> 3-2-1 Duel</span>
             </div>
             <div class="card-footer">
               <div class="card-stat" id="statCardRPS">Played: <span>0</span></div>
               <a href="rock,%20paper,%20scissors/index.html" class="play-btn">
                 <span>Play Now</span>
-                <span class="arrow">→</span>
+                <span class="arrow"><img class="art" src="art/arrow.svg" alt=""></span>
               </a>
             </div>
           </div>
@@ -207,31 +205,29 @@
 
         <!-- 2. Tic-Tac-Toe -->
         <article class="game-card" data-category="strategy" data-game-id="ttt">
-          <a href="tic-tac-toe/index.html" class="card-media" aria-label="Play Tic-Tac-Toe Neon">
+          <a href="tic-tac-toe/index.html" class="card-media" aria-label="Play Tic-Tac-Toe">
             <img src="banner_ttt.svg" alt="Tic Tac Toe Banner" class="card-img" loading="lazy">
             <span class="category-pill strategy">Strategy</span>
             <div class="card-overlay">
-              <span class="play-hint">Challenge AI ▶</span>
+              <span class="play-hint">Challenge AI <img class="art" src="art/play.svg" alt=""></span>
             </div>
           </a>
           <div class="card-body">
             <div class="card-header">
-              <h2 class="card-title">Tic-Tac-Toe Neon</h2>
+              <h2 class="card-title">Tic-Tac-Toe</h2>
               <span class="game-badge minimax">Unbeatable AI</span>
             </div>
-            <p class="card-desc">
-              Test your wits against a mathematically unbeatable Minimax algorithm, switch to Casual mode, or play 2-Player local pass & play with animated neon strikes.
-            </p>
+            <p class="card-desc">Claim three squares in a row. Play a friend on the same screen or take on the toughest rival.</p>
             <div class="card-tags">
-              <span class="tag">🤖 Minimax Algorithm</span>
-              <span class="tag">👥 2-Player Local</span>
-              <span class="tag">⚡ Neon Strike</span>
+              <span class="tag"><img class="art" src="art/robot.svg" alt=""> Three levels</span>
+              <span class="tag"><img class="art" src="art/people.svg" alt=""> 2-Player Local</span>
+              <span class="tag"><img class="art" src="art/bolt.svg" alt=""> Winning line</span>
             </div>
             <div class="card-footer">
               <div class="card-stat" id="statCardTTT">Played: <span>0</span></div>
               <a href="tic-tac-toe/index.html" class="play-btn">
                 <span>Play Now</span>
-                <span class="arrow">→</span>
+                <span class="arrow"><img class="art" src="art/arrow.svg" alt=""></span>
               </a>
             </div>
           </div>
@@ -239,31 +235,29 @@
 
         <!-- 3. Guessing Game -->
         <article class="game-card" data-category="luck strategy" data-game-id="guess">
-          <a href="guessing%20game/index.html" class="card-media" aria-label="Play Number Range Guesser">
+          <a href="guessing%20game/index.html" class="card-media" aria-label="Play Number Guesser">
             <img src="banner_guess.svg" alt="Guessing Game Banner" class="card-img" loading="lazy">
             <span class="category-pill luck">Logic & Numbers</span>
             <div class="card-overlay">
-              <span class="play-hint">Start Guessing ▶</span>
+              <span class="play-hint">Start Guessing <img class="art" src="art/play.svg" alt=""></span>
             </div>
           </a>
           <div class="card-body">
             <div class="card-header">
-              <h2 class="card-title">Number Range Guesser</h2>
+              <h2 class="card-title">Number Guesser</h2>
               <span class="game-badge hot">Hot / Cold</span>
             </div>
-            <p class="card-desc">
-              Deduce the secret number using a dynamic visual range slider, real-time hot/cold thermal radar, and optimal binary search mathematical hints.
-            </p>
+            <p class="card-desc">Too high or too low? Follow the clues and find the hidden number before your guesses run out.</p>
             <div class="card-tags">
-              <span class="tag">🌡️ Thermal Radar</span>
-              <span class="tag">📊 Range Slider</span>
-              <span class="tag">💡 Binary Search</span>
+              <span class="tag"><img class="art" src="art/temp.svg" alt=""> Hot or cold</span>
+              <span class="tag"><img class="art" src="art/bars.svg" alt=""> Range Slider</span>
+              <span class="tag"><img class="art" src="art/bulb.svg" alt=""> Smart hints</span>
             </div>
             <div class="card-footer">
               <div class="card-stat" id="statCardGuess">Played: <span>0</span></div>
               <a href="guessing%20game/index.html" class="play-btn">
                 <span>Play Now</span>
-                <span class="arrow">→</span>
+                <span class="arrow"><img class="art" src="art/arrow.svg" alt=""></span>
               </a>
             </div>
           </div>
@@ -271,31 +265,29 @@
 
         <!-- 4. Roll The Dice -->
         <article class="game-card" data-category="luck" data-game-id="dice">
-          <a href="roll%20the%20dice/index.html" class="card-media" aria-label="Play 3D Dice Simulator">
+          <a href="roll%20the%20dice/index.html" class="card-media" aria-label="Play Roll the Dice">
             <img src="banner_dice.svg" alt="Roll the Dice Banner" class="card-img" loading="lazy">
             <span class="category-pill luck">Physics & Luck</span>
             <div class="card-overlay">
-              <span class="play-hint">Roll Dice ▶</span>
+              <span class="play-hint">Roll Dice <img class="art" src="art/play.svg" alt=""></span>
             </div>
           </a>
           <div class="card-body">
             <div class="card-header">
-              <h2 class="card-title">3D Dice Simulator</h2>
-              <span class="game-badge physics">3D Engine</span>
+              <h2 class="card-title">Roll the Dice</h2>
+              <span class="game-badge physics">High or low</span>
             </div>
-            <p class="card-desc">
-              Experience real 3D hardware-accelerated CSS cube physics. Roll 1 to 6 dice simultaneously with sum analytics, streak detection, and High-Low prediction mini-games.
-            </p>
+            <p class="card-desc">Roll up to six dice, chase doubles, or call the next roll in Higher or Lower.</p>
             <div class="card-tags">
-              <span class="tag">🎲 3D CSS Cubes</span>
-              <span class="tag">🔢 1-6 Dice</span>
-              <span class="tag">📈 Roll Stats</span>
+              <span class="tag"><img class="art" src="art/die.svg" alt=""> Free roll</span>
+              <span class="tag"><img class="art" src="art/numbers.svg" alt=""> 1-6 Dice</span>
+              <span class="tag"><img class="art" src="art/graph.svg" alt=""> Roll Stats</span>
             </div>
             <div class="card-footer">
               <div class="card-stat">Unranked</div>
               <a href="roll%20the%20dice/index.html" class="play-btn">
                 <span>Play Now</span>
-                <span class="arrow">→</span>
+                <span class="arrow"><img class="art" src="art/arrow.svg" alt=""></span>
               </a>
             </div>
           </div>
@@ -307,7 +299,7 @@
             <img src="banner_hangman.svg" alt="Hangman Banner" class="card-img" loading="lazy">
             <span class="category-pill strategy">Word Puzzle</span>
             <div class="card-overlay">
-              <span class="play-hint">Solve Word ▶</span>
+              <span class="play-hint">Solve Word <img class="art" src="art/play.svg" alt=""></span>
             </div>
           </a>
           <div class="card-body">
@@ -315,19 +307,17 @@
               <h2 class="card-title">Hangman Quest</h2>
               <span class="game-badge word">6 Categories</span>
             </div>
-            <p class="card-desc">
-              Rescue the stickman across 6 rich word categories. Features animated vector SVG gallows, hint tokens, physical keyboard support, and dynamic victory effects.
-            </p>
+            <p class="card-desc">Pick a category and uncover a word one letter at a time. Save a vowel hint for a tricky spot.</p>
             <div class="card-tags">
-              <span class="tag">🎨 Vector Gallows</span>
-              <span class="tag">⌨️ Keyboard Input</span>
-              <span class="tag">🧩 Hint Tokens</span>
+              <span class="tag"><img class="art" src="art/palette.svg" alt=""> Two styles</span>
+              <span class="tag"><img class="art" src="art/keys.svg" alt=""> Keyboard Input</span>
+              <span class="tag"><img class="art" src="art/puzzle.svg" alt=""> Hint Tokens</span>
             </div>
             <div class="card-footer">
               <div class="card-stat" id="statCardHangman">Played: <span>0</span></div>
               <a href="hangman/index.html" class="play-btn">
                 <span>Play Now</span>
-                <span class="arrow">→</span>
+                <span class="arrow"><img class="art" src="art/arrow.svg" alt=""></span>
               </a>
             </div>
           </div>
@@ -339,27 +329,25 @@
             <img src="banner_rtt.svg" alt="Reaction Time Test Banner" class="card-img" loading="lazy">
             <span class="category-pill reflex">Reflex Speed</span>
             <div class="card-overlay">
-              <span class="play-hint">Test Reflex ▶</span>
+              <span class="play-hint">Test Reflex <img class="art" src="art/play.svg" alt=""></span>
             </div>
           </a>
           <div class="card-body">
             <div class="card-header">
               <h2 class="card-title">Reaction Time Test</h2>
-              <span class="game-badge speed">Benchmark</span>
+              <span class="game-badge speed">Quick tap</span>
             </div>
-            <p class="card-desc">
-              Benchmark your neurological response time down to the sub-millisecond with Human Benchmark 5-round protocol, anti-cheat detection, and percentile ranking.
-            </p>
+            <p class="card-desc">Wait for green, then tap as fast as you can. See how steady you are over five rounds.</p>
             <div class="card-tags">
-              <span class="tag">⏱️ High Precision ms</span>
-              <span class="tag">⚡ Anti-Cheat Guard</span>
-              <span class="tag">🏆 Esports Rank</span>
+              <span class="tag"><img class="art" src="art/timer.svg" alt=""> Five rounds</span>
+              <span class="tag"><img class="art" src="art/bolt.svg" alt=""> False starts</span>
+              <span class="tag"><img class="art" src="art/trophy.svg" alt=""> Esports Rank</span>
             </div>
             <div class="card-footer">
               <div class="card-stat">Unranked</div>
               <a href="rtt/index.html" class="play-btn">
                 <span>Play Now</span>
-                <span class="arrow">→</span>
+                <span class="arrow"><img class="art" src="art/arrow.svg" alt=""></span>
               </a>
             </div>
           </div>
@@ -374,10 +362,10 @@
     <!-- Public Leaderboard Section (Backed by Encrypted Database) -->
     <section class="leaderboard-section" id="leaderboardSection" aria-label="Arcade Public Leaderboard">
       <div class="section-title-wrap">
-        <div class="hero-badge">🏆 ENCRYPTED ARCADE NETWORK</div>
+        <div class="hero-badge"><img class="art" src="art/trophy.svg" alt=""> Hall of fame</div>
         <h2 class="section-title">Global <span class="gradient-text">Hall of Fame</span></h2>
         <p class="section-desc">
-          Live public leaderboard saved and verified in our encrypted database. Rankings count Rock Paper Scissors, Tic-Tac-Toe, Number Guesser, and Hangman. Dice and Reaction are unranked.
+          Rankings count Rock Paper Scissors, Tic-Tac-Toe, Number Guesser, and Hangman. Dice and Reaction are unranked.
         </p>
       </div>
 
@@ -385,14 +373,14 @@
         <div class="leaderboard-toolbar">
           <div class="lb-tabs" role="tablist">
             <button class="lb-tab active" data-sort="wins" role="tab" aria-selected="true">
-              <span>🏆</span> Victories
+              <span><img class="art" src="art/trophy.svg" alt=""></span> Victories
             </button>
             <button class="lb-tab" data-sort="played" role="tab" aria-selected="false">
-              <span>🎮</span> Games Played
+              <span><img class="art" src="art/controller.svg" alt=""></span> Games Played
             </button>
           </div>
           <button id="refreshLbBtn" class="action-btn small" title="Refresh Leaderboard">
-            <span>🔄</span> Refresh
+            <span><img class="art" src="art/refresh.svg" alt=""></span> Refresh
           </button>
         </div>
 
@@ -412,41 +400,20 @@
             </tbody>
           </table>
           <div id="leaderboardEmpty" class="lb-empty hidden">
-            <div class="lb-empty-badge">🏆</div>
+            <div class="lb-empty-badge"><img class="art" src="art/trophy.svg" alt=""></div>
             <h3 class="lb-empty-title">Leaderboard is Waiting for Champions!</h3>
-            <p class="lb-empty-subtitle">Real users will join soon! Create your account, upload your profile photo, and play any game to claim the #1 spot.</p>
+            <p class="lb-empty-subtitle">Create a nickname and play a ranked game to claim the first spot.</p>
             <button type="button" id="emptyLbJoinBtn" class="action-btn register-btn lb-empty-cta">
-              <span>✨</span> Create Account &amp; Claim Spot
+              <span><img class="art" src="art/spark.svg" alt=""></span> Create Account &amp; Claim Spot
             </button>
           </div>
-          <div id="leaderboardLoading" class="lb-loading hidden">Loading encrypted rankings...</div>
+          <div id="leaderboardLoading" class="lb-loading hidden">Loading scores...</div>
         </div>
       </div>
     </section>
 
     <!-- Arcade Features Highlight -->
-    <section class="features-section">
-      <div class="feature-item">
-        <div class="feature-icon">🚀</div>
-        <h3>Ultra-Fast & Responsive</h3>
-        <p>Engineered with zero bloated dependencies, instant load times, and fluid mobile touch ergonomics.</p>
-      </div>
-      <div class="feature-item">
-        <div class="feature-icon">🧠</div>
-        <h3>Smart Game Algorithms</h3>
-        <p>Minimax decision trees, Markov-chain predictors, and precision timing engines power your gameplay.</p>
-      </div>
-      <div class="feature-item">
-        <div class="feature-icon">🎨</div>
-        <h3>Dark &amp; Light Themes</h3>
-        <p>Seamlessly switch between cyber-arcade dark mode and clean daylight mode with persistent preferences.</p>
-      </div>
-      <div class="feature-item">
-        <div class="feature-icon">💾</div>
-        <h3>Encrypted DB &amp; Stats</h3>
-        <p>Your credentials and player achievements are securely stored in an authenticated AES-256-GCM database.</p>
-      </div>
-    </section>
+
   </main>
 
   <!-- Site Footer -->
@@ -454,7 +421,7 @@
     <div class="footer-inner">
       <div class="footer-brand">
         <span class="footer-title">RANDOO ARCADE</span>
-        <p class="footer-desc">The modern web gaming laboratory.</p>
+        <p class="footer-desc">A little friendly competition.</p>
       </div>
       <div class="footer-copyright">
         <p>Originally Created by <strong>Muhammadziyo Sayitjonov</strong></p>
@@ -466,12 +433,12 @@
   <!-- Auth Modal (Login / Register) -->
   <div id="authModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
-      <button id="closeAuthModal" class="modal-close-btn" aria-label="Close dialog">&times;</button>
-      
+      <button id="closeAuthModal" class="modal-close-btn" aria-label="Close dialog"><img class="art" src="art/close.svg" alt=""></button>
+
       <div class="modal-header">
-        <div class="auth-icon-badge">🔐</div>
+        <div class="auth-icon-badge"><img class="art" src="art/lock.svg" alt=""></div>
         <h2 id="modalTitle" class="modal-title">Sign In to Randoo</h2>
-        <p id="modalSubtitle" class="modal-subtitle">Save your player stats to our encrypted database</p>
+        <p id="modalSubtitle" class="modal-subtitle">Keep track of your wins</p>
       </div>
 
       <!-- Auth Tabs: Login vs Register -->
@@ -485,7 +452,7 @@
         <div class="form-group" id="usernameGroup">
           <label for="authUsername" class="form-label">Username</label>
           <div class="input-wrap">
-            <span class="input-icon">👤</span>
+            <span class="input-icon"><img class="art" src="art/user.svg" alt=""></span>
             <input type="text" id="authUsername" placeholder="e.g. CyberKnight" autocomplete="username" maxlength="25" required>
           </div>
           <span class="field-hint" id="usernameHint">Use a public nickname, never your real name or email.</span>
@@ -495,9 +462,9 @@
         <div class="form-group">
           <label for="authPassword" class="form-label">Password</label>
           <div class="input-wrap">
-            <span class="input-icon">🔒</span>
+            <span class="input-icon"><img class="art" src="art/lock.svg" alt=""></span>
             <input type="password" id="authPassword" placeholder="Minimum 6 characters" required autocomplete="current-password">
-            <button type="button" id="togglePasswordBtn" class="pwd-toggle" title="Show or hide password" aria-label="Show password">👁️</button>
+            <button type="button" id="togglePasswordBtn" class="pwd-toggle" title="Show or hide password" aria-label="Show password"><img class="art" src="art/eye.svg" alt=""></button>
           </div>
         </div>
 

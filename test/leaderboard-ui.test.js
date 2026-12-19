@@ -47,7 +47,7 @@ test('failed online requests show unavailable rather than browser-only rankings'
   assert.match(context.leaderboardLoading.textContent, /unavailable/);
 });
 
-test('ranks 1, 2, and 3 display cup emojis without numbers, and rank 4+ displays #rank', () => {
+test('ranks 1, 2, and 3 display illustrated medals without numbers, and rank 4+ displays #rank', () => {
   const source = fs.readFileSync(require.resolve('../frontend/script.js'), 'utf8');
   const start = source.indexOf('  function renderLeaderboardRows');
   const end = source.indexOf('  function escapeHtml', start);
@@ -71,12 +71,12 @@ test('ranks 1, 2, and 3 display cup emojis without numbers, and rank 4+ displays
   ]);
 
   const html = leaderboardBody.innerHTML;
-  // Rank 1: gold badge with 🥇 and no "1" inside badge
-  assert.match(html, /<span class="rank-badge rank-gold"[^>]*>🥇<\/span>/);
-  // Rank 2: silver badge with 🥈 and no "2" inside badge
-  assert.match(html, /<span class="rank-badge rank-silver"[^>]*>🥈<\/span>/);
-  // Rank 3: bronze badge with 🥉 and no "3" inside badge
-  assert.match(html, /<span class="rank-badge rank-bronze"[^>]*>🥉<\/span>/);
+  // Rank 1: gold badge with gold and no "1" inside badge
+  assert.match(html, /<span class="rank-badge rank-gold"[^>]*><img [^>]*src="art\/gold\.svg"[^>]*><\/span>/);
+  // Rank 2: silver badge with silver and no "2" inside badge
+  assert.match(html, /<span class="rank-badge rank-silver"[^>]*><img [^>]*src="art\/silver\.svg"[^>]*><\/span>/);
+  // Rank 3: bronze badge with bronze and no "3" inside badge
+  assert.match(html, /<span class="rank-badge rank-bronze"[^>]*><img [^>]*src="art\/bronze\.svg"[^>]*><\/span>/);
   // Rank 4: standard #4
   assert.match(html, /<span class="rank-standard">#4<\/span>/);
 });

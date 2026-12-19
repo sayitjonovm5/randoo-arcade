@@ -224,13 +224,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // Theme Button Handling
   const themeToggleBtn = document.getElementById('themeToggleBtn');
   const themeIcon = document.getElementById('themeIcon');
-  let currentTheme = localStorage.getItem('randoo_theme') || 'dark';
+  let currentTheme = localStorage.getItem('randoo_theme') || 'light';
 
   function applyTheme(theme) {
     currentTheme = theme;
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('randoo_theme', theme);
-    if (themeIcon) themeIcon.textContent = theme === 'dark' ? '🌙' : '☀️';
+    if (themeIcon) paintLabel(themeIcon, theme === 'dark' ? '[moon]' : '[sun]');
   }
   applyTheme(currentTheme);
 
@@ -243,7 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Sound UI
   function updateSoundUI() {
-    soundIcon.textContent = audio.isMuted ? '🔇' : '🔊';
+    paintLabel(soundIcon, audio.isMuted ? '[mute]' : '[sound]');
   }
   updateSoundUI();
 
@@ -282,7 +282,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updateTurnDisplay() {
     if (isGameOver) return;
-    statusIcon.textContent = currentPlayer === 'X' ? '⚡' : '🌟';
+    paintLabel(statusIcon, currentPlayer === 'X' ? '[bolt]' : '[star]');
     if (opponentSelect.value === 'pvp') {
       statusText.textContent = `Player ${currentPlayer}'s Turn`;
     } else {
@@ -343,7 +343,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (winInfo.winner === 'draw') {
       scoreDraws++;
       scoreDrawsEl.textContent = scoreDraws;
-      statusIcon.textContent = '🤝';
+      paintLabel(statusIcon, '[tie]');
       statusText.textContent = "It's a Draw!";
       audio.playDraw();
       recordTTTPlayed(false);
@@ -376,15 +376,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Status text
     if (opponentSelect.value === 'pvp') {
-      statusIcon.textContent = '👑';
+      paintLabel(statusIcon, '[crown]');
       statusText.textContent = `Player ${winner} Wins!`;
     } else if (winner === humanSymbol) {
-      statusIcon.textContent = '🎉';
+      paintLabel(statusIcon, '[party]');
       statusText.textContent = 'You Defeated The AI!';
       confetti.burst(90);
       recordTTTPlayed(true);
     } else {
-      statusIcon.textContent = '💀';
+      paintLabel(statusIcon, '[skull]');
       statusText.textContent = 'AI Took The Match!';
       recordTTTPlayed(false);
     }

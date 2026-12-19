@@ -4,31 +4,33 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rock Paper Scissors — Randoo Arcade</title>
-  <link rel="shortcut icon" href="icon.png" type="image/x-icon">
+  <link rel="icon" href="../art/rock.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../art.css">
+  <script src="../art.js" defer></script>
 </head>
 <body>
   <!-- Navigation Header -->
   <header class="game-nav">
     <a href="../index.html" class="nav-back" title="Return to Arcade Hub">
-      <img src="../home_icon.png" alt="Home" class="nav-home-icon">
+      <img src="../art/home.svg" alt="Home" class="nav-home-icon">
       <span>Arcade Hub</span>
     </a>
     <div class="nav-title">
-      <span class="nav-icon">⚔️</span>
-      <span>RPS Duel Arena</span>
+      <span class="nav-icon"><img class="art" src="../art/duel.svg" alt=""></span>
+      <span>Rock Paper Scissors</span>
     </div>
     <div class="nav-actions">
       <button id="themeToggleBtn" class="nav-btn" title="Toggle Theme">
-        <span id="themeIcon">🌙</span>
+        <span id="themeIcon"><img class="art" src="../art/moon.svg" alt=""></span>
       </button>
       <button id="soundToggleBtn" class="nav-btn" title="Toggle Sound">
-        <span id="soundIcon">🔊</span>
+        <span id="soundIcon"><img class="art" src="../art/sound.svg" alt=""></span>
       </button>
-      <button id="helpBtn" class="nav-btn" title="How to Play">❓</button>
+      <button id="helpBtn" class="nav-btn" aria-label="How to play" title="How to Play"><img class="art" src="../art/help.svg" alt=""></button>
     </div>
   </header>
 
@@ -40,16 +42,16 @@
         <div class="setting-item">
           <label for="aiDifficulty">AI Mode:</label>
           <select id="aiDifficulty">
-            <option value="markov">🧠 Smart AI (Markov Predictor)</option>
-            <option value="random">🎲 Casual (Random)</option>
+            <option value="markov">Smart rival</option>
+            <option value="random">Casual (Random)</option>
           </select>
         </div>
         <div class="setting-item">
           <label for="matchMode">Format:</label>
           <select id="matchMode">
-            <option value="endless">🔥 Endless Gauntlet</option>
-            <option value="bo3">🏆 Best of 3</option>
-            <option value="bo5">👑 Best of 5</option>
+            <option value="endless">Endless Gauntlet</option>
+            <option value="bo3">Best of 3</option>
+            <option value="bo5">Best of 5</option>
           </select>
         </div>
       </div>
@@ -75,7 +77,7 @@
         <!-- Player Hand Card -->
         <div class="fighter-side">
           <div class="hand-card" id="playerHandCard">
-            <span class="hand-emoji" id="playerHandEmoji">❔</span>
+            <span class="hand-artwork" id="playerHandArt"><img class="art" src="../art/unknown.svg" alt=""></span>
           </div>
           <span class="fighter-name">You</span>
         </div>
@@ -89,7 +91,7 @@
         <!-- CPU Hand Card -->
         <div class="fighter-side">
           <div class="hand-card" id="cpuHandCard">
-            <span class="hand-emoji" id="cpuHandEmoji">❔</span>
+            <span class="hand-artwork" id="cpuHandArt"><img class="art" src="../art/unknown.svg" alt=""></span>
           </div>
           <span class="fighter-name" id="cpuName">Smart AI</span>
         </div>
@@ -98,12 +100,12 @@
       <!-- Match Complete In-Page Banner -->
       <div id="matchOverBanner" class="match-over-banner hidden">
         <div class="mob-content">
-          <span class="mob-badge" id="mobBadge">🏆 MATCH CHAMPION</span>
+          <span class="mob-badge" id="mobBadge"><img class="art" src="../art/trophy.svg" alt=""> MATCH CHAMPION</span>
           <h3 class="mob-title" id="mobTitle">You Won The Match!</h3>
           <p class="mob-desc" id="mobDesc">You defeated the CPU 3 to 1!</p>
           <div class="mob-actions">
             <button type="button" id="mobPlayAgainBtn" class="btn primary-btn mob-btn">
-              <span>Play Next Match 🔁</span>
+              <span>Play Next Match <img class="art" src="../art/refresh.svg" alt=""></span>
             </button>
           </div>
         </div>
@@ -111,20 +113,20 @@
 
       <!-- Player Move Selection Buttons -->
       <div class="moves-container">
-        <p class="moves-prompt">Choose Your Weapon:</p>
+        <p class="moves-prompt">Pick your move</p>
         <div class="moves-grid">
           <button type="button" class="move-btn" data-move="rock" id="btnRock">
-            <span class="move-emoji">✊</span>
+            <span class="move-artwork"><img class="art" src="../art/rock.svg" alt=""></span>
             <span class="move-title">Rock</span>
             <span class="move-beats">Crushes Scissors</span>
           </button>
           <button type="button" class="move-btn" data-move="paper" id="btnPaper">
-            <span class="move-emoji">✋</span>
+            <span class="move-artwork"><img class="art" src="../art/paper.svg" alt=""></span>
             <span class="move-title">Paper</span>
             <span class="move-beats">Covers Rock</span>
           </button>
           <button type="button" class="move-btn" data-move="scissors" id="btnScissors">
-            <span class="move-emoji">✌️</span>
+            <span class="move-artwork"><img class="art" src="../art/scissors.svg" alt=""></span>
             <span class="move-title">Scissors</span>
             <span class="move-beats">Cuts Paper</span>
           </button>
@@ -150,7 +152,7 @@
       <!-- Reset & New Match Controls -->
       <div class="match-controls">
         <button id="resetMatchBtn" class="btn secondary-btn">
-          <img src="reset_icon.png" alt="Reset" class="reset-icon">
+          <img src="../art/refresh.svg" alt="Reset" class="reset-icon">
           <span>Reset Match</span>
         </button>
       </div>
@@ -167,7 +169,7 @@
     <div class="modal-card">
       <h2>How to Play RPS Duel</h2>
       <p>1. <strong>Rock</strong> beats Scissors, <strong>Scissors</strong> beats Paper, and <strong>Paper</strong> beats Rock.</p>
-      <p>2. <strong>Markov Predictive AI</strong> studies your previous choices and calculates which move you are psychologically most likely to pick next!</p>
+      <p>2. <strong>Your rival</strong> watches your last few moves and tries to guess your next one.</p>
       <p>3. Choose <strong>Best of 3</strong> or <strong>Best of 5</strong> for tournament matches, or test your limits in <strong>Endless Gauntlet</strong> mode!</p>
       <button id="closeHelpBtn" class="btn primary-btn">Fight!</button>
     </div>

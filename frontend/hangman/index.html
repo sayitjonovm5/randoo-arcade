@@ -4,31 +4,33 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hangman Quest — Randoo Arcade</title>
-  <link rel="shortcut icon" href="1.png" type="image/x-icon">
+  <link rel="icon" href="../art/rope.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../art.css">
+  <script src="../art.js" defer></script>
 </head>
 <body>
   <!-- Navigation Header -->
   <header class="game-nav">
     <a href="../index.html" class="nav-back" title="Return to Arcade Hub">
-      <img src="../home_icon.png" alt="Home" class="nav-home-icon">
+      <img src="../art/home.svg" alt="Home" class="nav-home-icon">
       <span>Arcade Hub</span>
     </a>
     <div class="nav-title">
-      <span class="nav-icon">🪢</span>
+      <span class="nav-icon"><img class="art" src="../art/rope.svg" alt=""></span>
       <span>Hangman Quest</span>
     </div>
     <div class="nav-actions">
       <button id="themeToggleBtn" class="nav-btn" title="Toggle Theme">
-        <span id="themeIcon">🌙</span>
+        <span id="themeIcon"><img class="art" src="../art/moon.svg" alt=""></span>
       </button>
       <button id="soundToggleBtn" class="nav-btn" title="Toggle Sound">
-        <span id="soundIcon">🔊</span>
+        <span id="soundIcon"><img class="art" src="../art/sound.svg" alt=""></span>
       </button>
-      <button id="helpBtn" class="nav-btn" title="How to Play">❓</button>
+      <button id="helpBtn" class="nav-btn" aria-label="How to play" title="How to Play"><img class="art" src="../art/help.svg" alt=""></button>
     </div>
   </header>
 
@@ -40,16 +42,16 @@
         <div class="category-selector">
           <label for="categorySelect">Category:</label>
           <select id="categorySelect">
-            <option value="all">🌟 All Categories</option>
-            <option value="animals">🐾 Animals</option>
-            <option value="tech">💻 Tech & Science</option>
-            <option value="food">🍕 Food & Drinks</option>
-            <option value="places">🌍 World & Places</option>
-            <option value="nature">🌿 Nature & Space</option>
+            <option value="all">All Categories</option>
+            <option value="animals">Animals</option>
+            <option value="tech">Tech & Science</option>
+            <option value="food">Food & Drinks</option>
+            <option value="places">World & Places</option>
+            <option value="nature">Nature & Space</option>
           </select>
         </div>
         <div class="streak-badge">
-          <span>🔥 Streak:</span>
+          <span><img class="art" src="../art/flame.svg" alt=""> Streak:</span>
           <strong id="streakCount">0</strong>
         </div>
       </div>
@@ -75,7 +77,11 @@
 
         <!-- Classic Stage Image Preview (small thumbnail) -->
         <div class="classic-preview-wrap">
-          <img src="1.png" alt="Classic Stage" id="classicStageImg" class="classic-img">
+          <div class="life-hearts" aria-hidden="true"></div>
+          <details class="classic-stage">
+            <summary>Classic view</summary>
+            <img src="1.png" alt="Classic Stage" id="classicStageImg" class="classic-img">
+          </details>
           <span class="lives-indicator">
             Lives: <strong id="livesCount">6</strong> / 6
           </span>
@@ -85,9 +91,9 @@
       <!-- Hint Section -->
       <div class="hint-card">
         <div class="hint-header">
-          <span class="hint-tag" id="categoryTag">🐾 Category</span>
-          <button id="revealHintBtn" class="hint-btn">💡 Reveal Clue</button>
-          <button id="vowelTokenBtn" class="hint-btn secondary">✨ Reveal Vowel (<span id="tokenCount">1</span>)</button>
+          <span class="hint-tag" id="categoryTag"><img class="art" src="../art/paw.svg" alt=""> Category</span>
+          <button id="revealHintBtn" class="hint-btn"><img class="art" src="../art/bulb.svg" alt=""> Reveal Clue</button>
+          <button id="vowelTokenBtn" class="hint-btn secondary"><img class="art" src="../art/spark.svg" alt=""> Reveal Vowel (<span id="tokenCount">1</span>)</button>
         </div>
         <p class="hint-text" id="hintText">Click "Reveal Clue" if you need a hint.</p>
       </div>
@@ -105,9 +111,9 @@
       <!-- Controls & Restart -->
       <div class="game-controls">
         <button id="restartBtn" class="btn primary-btn">
-          <span>🔄 New Word</span>
+          <span><img class="art" src="../art/refresh.svg" alt=""> New Word</span>
         </button>
-        <span class="keyboard-hint">⌨️ Physical Keyboard Supported</span>
+        <span class="keyboard-hint"><img class="art" src="../art/keys.svg" alt=""> Physical Keyboard Supported</span>
       </div>
 
       <!-- Author Attribution -->
@@ -120,7 +126,7 @@
   <!-- Victory / Defeat Modal -->
   <div id="resultModal" class="modal hidden">
     <div class="modal-card">
-      <div class="modal-icon" id="modalIcon">🎉</div>
+      <div class="modal-icon" id="modalIcon"><img class="art" src="../art/party.svg" alt=""></div>
       <h2 id="modalTitle">Victory!</h2>
       <p id="modalDesc">You solved the secret word!</p>
       <div class="solution-box">
@@ -131,7 +137,7 @@
         <div>Streak: <strong id="modalStreak">1</strong></div>
         <div>Errors: <strong id="modalErrors">2</strong></div>
       </div>
-      <button id="modalNextBtn" class="btn primary-btn">Play Next Word ▶</button>
+      <button id="modalNextBtn" class="btn primary-btn">Play Next Word <img class="art" src="../art/play.svg" alt=""></button>
     </div>
   </div>
 

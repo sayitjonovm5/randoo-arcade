@@ -181,7 +181,7 @@ function saveRTTScore(scoreMs, isFullBenchmark = false) {
 
 document.addEventListener('DOMContentLoaded', () => {
   // Theme Sync from LocalStorage
-  const savedTheme = localStorage.getItem('randoo_theme') || 'dark';
+  const savedTheme = localStorage.getItem('randoo_theme') || 'light';
   document.documentElement.setAttribute('data-theme', savedTheme);
 
   const audio = new RTTAudio();
@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Summary Elements
   const summaryCard = document.getElementById('summaryCard');
-  const rankEmoji = document.getElementById('rankEmoji');
+  const rankArt = document.getElementById('rankArt');
   const rankTitle = document.getElementById('rankTitle');
   const rankDesc = document.getElementById('rankDesc');
   const summaryAverage = document.getElementById('summaryAverage');
@@ -227,13 +227,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // Theme Button Handling
   const themeToggleBtn = document.getElementById('themeToggleBtn');
   const themeIcon = document.getElementById('themeIcon');
-  let currentTheme = localStorage.getItem('randoo_theme') || 'dark';
+  let currentTheme = localStorage.getItem('randoo_theme') || 'light';
 
   function applyTheme(theme) {
     currentTheme = theme;
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('randoo_theme', theme);
-    if (themeIcon) themeIcon.textContent = theme === 'dark' ? '🌙' : '☀️';
+    if (themeIcon) paintLabel(themeIcon, theme === 'dark' ? '[moon]' : '[sun]');
   }
   applyTheme(currentTheme);
 
@@ -246,7 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Sound UI
   function updateSoundUI() {
-    soundIcon.textContent = audio.isMuted ? '🔇' : '🔊';
+    paintLabel(soundIcon, audio.isMuted ? '[mute]' : '[sound]');
   }
   updateSoundUI();
 
@@ -298,31 +298,31 @@ document.addEventListener('DOMContentLoaded', () => {
     reactionZone.className = `reaction-zone state-${state}`;
 
     if (state === 'idle') {
-      zoneIcon.textContent = '⚡';
+      paintLabel(zoneIcon, '[bolt]');
       zoneHeadline.textContent = 'Click To Start';
       zoneSubtext.textContent = 'When the red screen flashes green, click as fast as you can!';
       zoneMetric.classList.add('hidden');
     } else if (state === 'waiting') {
-      zoneIcon.textContent = '🛑';
+      paintLabel(zoneIcon, '[stop]');
       zoneHeadline.textContent = 'Wait For Green...';
       zoneSubtext.textContent = 'Do not click yet! Hold your finger ready.';
       zoneMetric.classList.add('hidden');
     } else if (state === 'active') {
-      zoneIcon.textContent = '🟢';
+      paintLabel(zoneIcon, '[go]');
       zoneHeadline.textContent = 'CLICK NOW!';
       zoneSubtext.textContent = 'Tap as fast as you can!';
       zoneMetric.classList.add('hidden');
       audio.playBeep();
     } else if (state === 'early') {
-      zoneIcon.textContent = '⚠️';
+      paintLabel(zoneIcon, '[warning]');
       zoneHeadline.textContent = 'Too Early!';
       zoneSubtext.textContent = 'False start detected. Click here to retry this round.';
       zoneMetric.classList.add('hidden');
       audio.playEarlyBuzz();
     } else if (state === 'result') {
-      zoneIcon.textContent = '⏱️';
+      paintLabel(zoneIcon, '[timer]');
       zoneHeadline.textContent = 'Round Complete';
-      zoneSubtext.textContent = roundIndex < TOTAL_ROUNDS - 1 ? 'Click to proceed to next round ▶' : 'Click to view final benchmark scorecard ▶';
+      paintLabel(zoneSubtext, roundIndex < TOTAL_ROUNDS - 1 ? 'Click to proceed to next round [play]' : 'Click to view final benchmark scorecard [play]');
       zoneMetric.classList.remove('hidden');
       metricVal.textContent = Math.round(customData.ms);
     }
@@ -379,31 +379,31 @@ document.addEventListener('DOMContentLoaded', () => {
   function evaluateTier(avg) {
     if (avg < 195) {
       return {
-        emoji: '⚡',
+        artwork: '[bolt]',
         title: 'Lightning Reflexes',
         desc: 'Top 1% — World-class Neurological Reaction Speed'
       };
     } else if (avg < 235) {
       return {
-        emoji: '🚀',
+        artwork: '[rocket]',
         title: 'Esports Pro Tier',
         desc: 'Top 10% — Competitive Gamer Reflex Threshold'
       };
     } else if (avg < 275) {
       return {
-        emoji: '🎯',
+        artwork: '[target]',
         title: 'Fast Hunter Tier',
         desc: 'Top 25% — Significantly faster than normal average'
       };
     } else if (avg < 350) {
       return {
-        emoji: '🏃',
+        artwork: '[run]',
         title: 'Normal Human Reflexes',
         desc: 'Average Human Response Time (250ms - 350ms)'
       };
     } else {
       return {
-        emoji: '🐢',
+        artwork: '[turtle]',
         title: 'Sleepy Sloth Tier',
         desc: 'A bit sluggish today! Grab an espresso and re-try.'
       };
@@ -421,16 +421,16 @@ document.addEventListener('DOMContentLoaded', () => {
     // Consistency (standard deviation)
     const variance = roundScores.reduce((sum, score) => sum + Math.pow(score - avg, 2), 0) / TOTAL_ROUNDS;
     const stdDev = Math.sqrt(variance);
-    let consistencyRating = stdDev < 20 ? '🌟 Highly Consistent' : stdDev < 45 ? '👍 Solid Consistency' : '⚡ Variable';
+    let consistencyRating = stdDev < 20 ? '[star] Highly Consistent' : stdDev < 45 ? '[thumb] Solid Consistency' : '[bolt] Variable';
 
     const tier = evaluateTier(avg);
-    rankEmoji.textContent = tier.emoji;
+    paintLabel(rankArt, tier.artwork);
     rankTitle.textContent = tier.title;
     rankDesc.textContent = tier.desc;
 
     summaryAverage.textContent = `${Math.round(avg)} ms`;
     summaryBest.textContent = `${Math.round(best)} ms`;
-    summaryConsistency.textContent = consistencyRating;
+    paintLabel(summaryConsistency, consistencyRating);
 
     audio.playFanfare();
     confetti.burst(90);

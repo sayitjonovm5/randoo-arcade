@@ -229,6 +229,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const categorySelect = document.getElementById('categorySelect');
   const streakCount = document.getElementById('streakCount');
   const livesCount = document.getElementById('livesCount');
+  const hearts = document.querySelector('.life-hearts');
   const classicStageImg = document.getElementById('classicStageImg');
   const categoryTag = document.getElementById('categoryTag');
   const hintText = document.getElementById('hintText');
@@ -261,6 +262,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Game State
   const MAX_LIVES = 6;
+  paintLabel(hearts, '[heart]'.repeat(MAX_LIVES));
   let currentWord = '';
   let currentHint = '';
   let guessedLetters = new Set();
@@ -272,13 +274,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // Theme Button Handling
   const themeToggleBtn = document.getElementById('themeToggleBtn');
   const themeIcon = document.getElementById('themeIcon');
-  let currentTheme = localStorage.getItem('randoo_theme') || 'dark';
+  let currentTheme = localStorage.getItem('randoo_theme') || 'light';
 
   function applyTheme(theme) {
     currentTheme = theme;
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('randoo_theme', theme);
-    if (themeIcon) themeIcon.textContent = theme === 'dark' ? '🌙' : '☀️';
+    if (themeIcon) paintLabel(themeIcon, theme === 'dark' ? '[moon]' : '[sun]');
   }
   applyTheme(currentTheme);
 
@@ -291,7 +293,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Sound UI
   function updateSoundUI() {
-    soundIcon.textContent = audio.isMuted ? '🔇' : '🔊';
+    paintLabel(soundIcon, audio.isMuted ? '[mute]' : '[sound]');
   }
   updateSoundUI();
 
@@ -334,17 +336,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Update Category Tag
     const catLabels = {
-      animals: '🐾 Animals',
-      tech: '💻 Tech & Science',
-      food: '🍕 Food & Dining',
-      places: '🌍 World & Places',
-      nature: '🌿 Nature & Space'
+      animals: '[paw] Animals',
+      tech: '[laptop] Tech & Science',
+      food: '[pizza] Food & Dining',
+      places: '[globe] World & Places',
+      nature: '[leaf] Nature & Space'
     };
-    categoryTag.textContent = catLabels[categorySelect.value] || '🌟 Mixed Quest';
+    paintLabel(categoryTag, catLabels[categorySelect.value] || '[star] Mixed Quest');
 
     // Reset SVG parts
     svgBodyParts.forEach(part => part.classList.add('hidden-part'));
     classicStageImg.src = '1.png';
+    for (const heart of hearts.children) heart.classList.remove('spent');
 
     renderWordSlots();
     renderKeyboard();
@@ -426,6 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function updateGallowsGraphic() {
+    hearts.children[remainingLives]?.classList.add('spent');
     const errorIndex = MAX_LIVES - remainingLives - 1;
     if (errorIndex >= 0 && errorIndex < svgBodyParts.length) {
       svgBodyParts[errorIndex].classList.remove('hidden-part');
@@ -445,7 +449,7 @@ document.addEventListener('DOMContentLoaded', () => {
       recordHangmanPlayed(true);
 
       setTimeout(() => {
-        modalIcon.textContent = '🎉';
+        paintLabel(modalIcon, '[party]');
         modalTitle.textContent = 'Victorious!';
         modalDesc.textContent = 'Awesome detective work! You guessed all letters.';
         solutionWord.textContent = currentWord;
@@ -465,7 +469,7 @@ document.addEventListener('DOMContentLoaded', () => {
       recordHangmanPlayed(false);
 
       setTimeout(() => {
-        modalIcon.textContent = '💀';
+        paintLabel(modalIcon, '[skull]');
         modalTitle.textContent = 'Gallows Fell!';
         modalDesc.textContent = 'Out of lives! Better luck on the next mystery word.';
         solutionWord.textContent = currentWord;
@@ -489,7 +493,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Hints
   revealHintBtn.addEventListener('click', () => {
-    hintText.textContent = `💡 Clue: ${currentHint}`;
+    paintLabel(hintText, `[bulb] Clue: ${currentHint}`);
     revealHintBtn.disabled = true;
   });
 
@@ -505,7 +509,7 @@ document.addEventListener('DOMContentLoaded', () => {
       vowelTokenBtn.disabled = true;
       handleGuessLetter(chosen);
     } else {
-      hintText.textContent = 'ℹ️ No hidden vowels remain in this word!';
+      paintLabel(hintText, '[info] No hidden vowels remain in this word!');
       audio.playWrong();
     }
   });

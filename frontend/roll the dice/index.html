@@ -3,32 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>3D Dice Simulator — Randoo Arcade</title>
-  <link rel="shortcut icon" href="icon.png" type="image/x-icon">
+  <title>Roll the Dice — Randoo Arcade</title>
+  <link rel="icon" href="../art/die.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../art.css">
+  <script src="../art.js" defer></script>
 </head>
 <body>
   <!-- Navigation Header -->
   <header class="game-nav">
     <a href="../index.html" class="nav-back" title="Return to Arcade Hub">
-      <img src="../home_icon.png" alt="Home" class="nav-home-icon">
+      <img src="../art/home.svg" alt="Home" class="nav-home-icon">
       <span>Arcade Hub</span>
     </a>
     <div class="nav-title">
-      <span class="nav-icon">🎲</span>
-      <span>3D Dice Simulator</span>
+      <span class="nav-icon"><img class="art" src="../art/die.svg" alt=""></span>
+      <span>Roll the Dice</span>
     </div>
     <div class="nav-actions">
       <button id="themeToggleBtn" class="nav-btn" title="Toggle Theme">
-        <span id="themeIcon">🌙</span>
+        <span id="themeIcon"><img class="art" src="../art/moon.svg" alt=""></span>
       </button>
       <button id="soundToggleBtn" class="nav-btn" title="Toggle Sound">
-        <span id="soundIcon">🔊</span>
+        <span id="soundIcon"><img class="art" src="../art/sound.svg" alt=""></span>
       </button>
-      <button id="helpBtn" class="nav-btn" title="How to Play">❓</button>
+      <button id="helpBtn" class="nav-btn" aria-label="How to play" title="How to Play"><img class="art" src="../art/help.svg" alt=""></button>
     </div>
   </header>
 
@@ -51,8 +53,8 @@
         <div class="control-group">
           <label for="gameModeSelect">Mode:</label>
           <select id="gameModeSelect">
-            <option value="free">🎲 Free Roll</option>
-            <option value="highlow">🔮 High-Low Predictor</option>
+            <option value="free">Free Roll</option>
+            <option value="highlow">High-Low Predictor</option>
           </select>
         </div>
       </div>
@@ -61,9 +63,9 @@
       <div class="prediction-bar hidden" id="predictionBar">
         <span class="predict-label">Predict Next Sum:</span>
         <div class="predict-buttons">
-          <button type="button" class="predict-btn" data-predict="higher">▲ Higher</button>
-          <button type="button" class="predict-btn" data-predict="exact">● Equal</button>
-          <button type="button" class="predict-btn" data-predict="lower">▼ Lower</button>
+          <button type="button" class="predict-btn" data-predict="higher"><img class="art" src="../art/up.svg" alt=""> Higher</button>
+          <button type="button" class="predict-btn" data-predict="exact"><img class="art" src="../art/equal.svg" alt=""> Equal</button>
+          <button type="button" class="predict-btn" data-predict="lower"><img class="art" src="../art/down.svg" alt=""> Lower</button>
         </div>
         <div class="predict-streak">Streak: <strong id="predictStreak">0</strong></div>
       </div>
@@ -100,7 +102,7 @@
       <!-- Primary Roll Trigger -->
       <div class="roll-action-area">
         <button id="rollBtn" class="btn primary-btn roll-btn">
-          <span class="btn-icon">🎲</span>
+          <span class="btn-icon"><img class="art" src="../art/die.svg" alt=""></span>
           <span>Roll Dice!</span>
           <span class="btn-subtext">(or Press Space)</span>
         </button>
@@ -127,7 +129,7 @@
   <!-- Help Modal -->
   <div id="helpModal" class="modal hidden">
     <div class="modal-card">
-      <h2>How to Play 3D Dice Simulator</h2>
+      <h2>How to Play Roll the Dice</h2>
       <p>1. Choose anywhere from <strong>1 to 6 dice</strong> to roll simultaneously.</p>
       <p>2. Tap <strong>Roll Dice</strong> or press the <strong>Spacebar</strong> to roll with 3D physical rotation!</p>
       <p>3. Switch to <strong>High-Low Predictor</strong> mode to test your probability intuition: guess whether the next sum will be Higher, Lower, or Equal to build a win streak!</p>

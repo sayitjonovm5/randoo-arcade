@@ -7,8 +7,8 @@ function createArena(root, send) {
     dice: 'Roll once each. Highest die wins.',
     rtt: 'Tap on green. The first tap received by the server wins. An early tap loses. Network delay counts.'
   };
-  const hands = ['✊ Rock', '✋ Paper', '✌ Scissors'];
-  const dice = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+  const hands = ['[rock] Rock', '[paper] Paper', '[scissors] Scissors'];
+  const dice = ['[die1]','[die2]','[die3]','[die4]','[die5]','[die6]'];
   let previous, cueTimer, offset = 0;
 
   function add(parent, tag, text, cls = '') {
@@ -115,11 +115,15 @@ function createArena(root, send) {
         pad.textContent = 'TAP NOW';
       }, Math.max(0, m.cue - performance.now() - offset));
     } else {
-      const display = v => game === 'dice' ? dice[v-1] + ' ' + v : hands[v];
-      if (done) m.picks.forEach((v,i) => add(board, 'strong', names[i] + ' · ' + display(v)));
-      else if (m.locked[me]) add(board, 'strong', 'You · ' + display(m.mine));
-      else if (game === 'dice') button(board, 'Roll die');
-      else hands.forEach((name,i) => button(board, name, i));
+      function showPick(name, v) {
+        const row = add(board, 'strong', name + ' · ');
+        const pick = add(row, 'span', '');
+        paintLabel(pick, game === 'dice' ? dice[v-1] + ' ' + v : hands[v]);
+      }
+      if (done) m.picks.forEach((v,i) => showPick(names[i], v));
+      else if (m.locked[me]) showPick('You', m.mine);
+      else if (game === 'dice') paintLabel(button(board, ''), '[die] Roll die');
+      else hands.forEach((name,i) => paintLabel(button(board, '', i), name));
     }
   }
   return { render, busy(value) { root.inert = value; }, sync(time, sent) {
