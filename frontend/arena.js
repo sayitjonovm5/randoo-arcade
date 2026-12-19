@@ -1,0 +1,119 @@
+function createArena(root, send) {
+  const rules = {
+    rps: 'Lock in one choice. Both hands stay hidden until you both choose.',
+    ttt: 'Host plays X, guest plays O. Three in a row wins.',
+    guess: 'Take turns guessing 1–100. The range narrows for both players. Find the number to win.',
+    hangman: 'Take turns guessing an animal. Each revealed letter earns a point. Most points wins after six shared misses or a solved word.',
+    dice: 'Roll once each. Highest die wins.',
+    rtt: 'Tap on green. The first tap received by the server wins. An early tap loses. Network delay counts.'
+  };
+  const hands = ['✊ Rock', '✋ Paper', '✌ Scissors'];
+  const dice = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+  let previous, cueTimer, offset = 0;
+
+  function add(parent, tag, text, cls = '') {
+    const el = document.createElement(tag);
+    el.className = cls;
+    el.textContent = text;
+    parent.append(el);
+    return el;
+  }
+  function button(parent, label, value, disabled = false) {
+    const el = add(parent, 'button', label);
+    el.disabled = disabled;
+    el.onclick = () => send('move', value);
+    return el;
+  }
+
+  function render(room) {
+    const key = JSON.stringify(room);
+    if (previous === key) return;
+    previous = key;
+    clearTimeout(cueTimer);
+    root.replaceChildren();
+    root.hidden = !room?.guest || !room.game;
+    if (root.hidden) return;
+
+    const { game, match: m } = room;
+    const me = room.isHost ? 0 : 1;
+    const names = [room.host, room.guest];
+    const done = m?.phase === 'done';
+    const playing = m?.phase === 'playing';
+    const myTurn = playing && m.turn === me;
+    const status = add(root, 'h3', '');
+    status.setAttribute('role', 'status');
+    add(root, 'p', rules[game]);
+    const board = add(root, 'div', '', 'duel-board duel-' + game);
+
+    if (done) {
+      status.textContent = m.winner === -1 ? 'Draw' : m.winner === me ? 'You won!' : names[m.winner] + ' won';
+    } else if (playing) {
+      status.textContent = m.locked ? (m.locked[me] ? 'Waiting for ' + names[1-me] :
+        m.locked[1-me] ? 'Opponent locked in' : 'Make your move') :
+        myTurn ? 'Your turn' : names[m.turn] + '’s turn';
+    } else {
+      status.textContent = 'Ready to play?';
+    }
+
+    if (!playing) {
+      const ready = m?.ready || [false,false];
+      const label = ready[me] ? 'Waiting for ' + names[1-me] : done ? 'Rematch' : 'Ready';
+      const btn = add(root, 'button', label, 'duel-ready');
+      btn.disabled = ready[me];
+      btn.onclick = () => send('ready');
+      if (ready[1-me]) add(root, 'p', names[1-me] + ' is ready.');
+      if (!done) return;
+    }
+
+    if (game === 'ttt') {
+      m.board.forEach((cell, i) => {
+        const el = button(board, cell === null ? '' : 'XO'[cell], i, !myTurn || cell !== null);
+        el.setAttribute('aria-label', 'Square ' + (i+1) + ' ' + (el.textContent || 'empty'));
+        if (m.line?.includes(i)) el.className = 'duel-hit';
+      });
+    } else if (game === 'guess') {
+      if (done) return add(board, 'strong', 'The number was ' + m.last);
+      add(board, 'strong', m.low + ' – ' + m.high);
+      if (m.moves) add(board, 'span', m.last + (m.last < m.low ? ' was too low' : ' was too high'));
+      if (!myTurn) return;
+      const form = add(board, 'form', '');
+      const field = add(form, 'input', '');
+      Object.assign(field, { type: 'number', min: m.low, max: m.high, required: true, inputMode: 'numeric' });
+      field.setAttribute('aria-label', 'Your guess');
+      add(form, 'button', 'Guess');
+      form.onsubmit = e => { e.preventDefault(); send('move', field.valueAsNumber); };
+    } else if (game === 'hangman') {
+      add(board, 'strong', m.word.split('').join(' '));
+      add(board, 'span', names[0] + ' ' + m.points[0] + ' · ' + names[1] + ' ' + m.points[1] + ' · ' + m.lives + ' lives');
+      if (done) return;
+      const keys = add(board, 'div', '', 'duel-keys');
+      for (const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
+        const el = button(keys, c, c, !myTurn || m.letters.includes(c));
+        if (m.letters.includes(c)) el.className = m.word.includes(c) ? 'duel-hit' : 'duel-miss';
+      }
+    } else if (game === 'rtt') {
+      if (done) return add(board, 'strong', m.falseStart !== undefined ?
+        names[m.falseStart] + ' tapped early' : m.picks[m.winner] + ' ms to server');
+      status.textContent = 'Reaction duel';
+      const pad = button(board, 'Wait for green…');
+      let green = false;
+      const tap = () => send('move', green ? 'tap' : 'early');
+      pad.onclick = e => { if (!e.detail) tap(); };
+      pad.onpointerdown = e => { if (e.isPrimary && e.button === 0) tap(); };
+      cueTimer = setTimeout(() => {
+        green = true;
+        pad.className = 'duel-hit';
+        pad.textContent = 'TAP NOW';
+      }, Math.max(0, m.cue - performance.now() - offset));
+    } else {
+      const display = v => game === 'dice' ? dice[v-1] + ' ' + v : hands[v];
+      if (done) m.picks.forEach((v,i) => add(board, 'strong', names[i] + ' · ' + display(v)));
+      else if (m.locked[me]) add(board, 'strong', 'You · ' + display(m.mine));
+      else if (game === 'dice') button(board, 'Roll die');
+      else hands.forEach((name,i) => button(board, name, i));
+    }
+  }
+  return { render, busy(value) { root.inert = value; }, sync(time, sent) {
+    offset = time - (sent + performance.now()) / 2;
+  } };
+}

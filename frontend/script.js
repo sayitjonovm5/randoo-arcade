@@ -1510,6 +1510,7 @@ document.addEventListener('DOMContentLoaded', () => {
     picker.add(new Option(card.querySelector('.card-title').textContent, card.dataset.gameId));
   }
 
+  const arena = createArena(document.getElementById('arena'), requestRoom);
   let account, room, requestId = 0, poll;
   function setLobbyAccount(id) {
     if (account === id) return;
@@ -1531,29 +1532,37 @@ document.addEventListener('DOMContentLoaded', () => {
     control('Hint').textContent = !isHttp ? 'Open Randoo online to use multiplayer.'
       : !account ? 'Sign in to host or join a private lobby.'
       : 'Create a private room or enter an invite code.';
+    arena.render(room);
     if (!room) return;
     control('Hint').textContent = (room.isHost ? 'Share your code and pick a game.' : 'The host picks the game.')
-      + ' Lobby only · closes at ' + new Date(room.expires).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+      + ' Closes at ' + new Date(room.expires).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
     control('Copy').textContent = room.code + '  ·  Copy';
     control('Leave').textContent = room.isHost ? 'Close lobby' : 'Leave lobby';
     control('Players').textContent = room.host + ' (host)  +  ' + (room.guest || 'Waiting for player…');
-    picker.disabled = !room.isHost;
+    picker.disabled = !room.isHost || room.match?.phase === 'playing';
     if (picker.value !== (room.game || '')) picker.value = room.game || '';
   }
 
-  async function requestRoom(action) {
+  async function requestRoom(action, value) {
     clearTimeout(poll);
     const id = ++requestId;
     const code = room?.code || control('Code').value.trim().toUpperCase();
-    const buttons = lobby.querySelectorAll('button');
-    buttons.forEach(button => button.disabled = action !== 'status');
+    const sent = performance.now();
+    const buttons = lobby.querySelectorAll('button:not(#arena button)');
+    if (action !== 'status') {
+      buttons.forEach(button => button.disabled = true);
+      picker.disabled = true;
+      arena.busy(true);
+    }
     try {
       const data = await apiFetch('/api/lobby', {
         method: 'POST', headers: getAuthHeaders(), credentials: 'include',
-        body: JSON.stringify({ action, code, game: picker.value })
+        body: JSON.stringify({ action, code, game: picker.value, value,
+          id: room?.match?.id ?? null, moves: room?.match?.moves })
       });
       if (id !== requestId) return;
       control('Message').textContent = room && !data.room && action === 'status' ? 'Lobby closed or expired.' : '';
+      arena.sync(data.serverTime, sent);
       room = data.room;
       if (room) control('Code').value = '';
     } catch (error) {
@@ -1561,9 +1570,11 @@ document.addEventListener('DOMContentLoaded', () => {
       control('Message').textContent = error.message;
     } finally {
       if (id === requestId) {
+        arena.busy(false);
         buttons.forEach(button => button.disabled = false);
         renderRoom();
-        if (room) poll = setTimeout(() => requestRoom('status'), 4000);
+        if (room) poll = setTimeout(() => requestRoom('status'),
+          room.guest && room.game ? 800 : 2200);
       }
     }
   }

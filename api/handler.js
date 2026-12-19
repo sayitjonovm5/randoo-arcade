@@ -246,7 +246,7 @@ async function dispatchApiRequest(req, res) {
       return true;
     }
     const result = await db.lobby(getSessionToken(req), await parseJsonBody(req));
-    sendJson(res, result.status || 200, result);
+    sendJson(res, result.status || 200, { ...result, serverTime: Date.now() });
     return true;
   }
 

@@ -382,7 +382,7 @@ class EncryptedArcadeDB {
     return this.sanitizeUser(user);
   }
 
-  // --- PUBLIC LEADERBOARD QUERY ---
+  // Private two-player rooms
 
   lobby(token, input = {}) {
     const user = this.validateSession(token);
@@ -413,16 +413,25 @@ class EncryptedArcadeDB {
       const index = rooms.indexOf(room);
       if (action === 'leave') {
         if (room.host === user.id) rooms.splice(index, 1);
-        else rooms[index] = { ...room, guest: null };
+        else rooms[index] = { ...room, guest: null, match: null };
         room = null;
       } else {
         if (room.host !== user.id) return { status: 403, error: 'Only the host can pick a game.' };
         if (!['rps', 'ttt', 'guess', 'dice', 'hangman', 'rtt'].includes(game)) {
           return { status: 400, error: 'Choose an arcade game.' };
         }
-        room = { ...room, game };
+        room = { ...room, game, match: null };
         rooms[index] = room;
       }
+    } else if (action === 'ready' || action === 'move') {
+      if (!room || room.code !== code || !room.guest || !room.game || room.game !== game) {
+        return conflict('Check your lobby and selected game.');
+      }
+      const next = require('./match').advance(room, user.id === room.host ? 0 : 1, input, now);
+      if (next.error) return conflict(next.error);
+      const index = rooms.indexOf(room);
+      room = { ...room, match: next };
+      rooms[index] = room;
     } else if (action !== 'status') {
       return { status: 400, error: 'Unknown lobby action.' };
     }
@@ -438,6 +447,7 @@ class EncryptedArcadeDB {
     const name = id => this.data.users.find(u => u.id === id)?.username;
     return { room: room && {
       code: room.code, game: room.game, expires: room.expires,
+      match: require('./match').view(room, user.id === room.host ? 0 : 1),
       isHost: room.host === user.id, host: name(room.host), guest: name(room.guest)
     } || null };
   }
