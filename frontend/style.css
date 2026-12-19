@@ -1647,12 +1647,6 @@ body {
   color: var(--accent-green);
 }
 
-.reflex-cell {
-  font-family: 'Space Grotesk', var(--font-main);
-  font-weight: 600;
-  color: var(--accent-cyan);
-}
-
 .rate-cell {
   font-weight: 600;
 }

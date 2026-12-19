@@ -14,7 +14,6 @@
   --accent-pink: #ff007f;
   --accent-green: #00e676;
   --accent-amber: #ffb300;
-  --accent-red: #ff3366;
 
   --text-main: #f3f4f6;
   --text-muted: #9ca3af;
@@ -23,7 +22,6 @@
   --font-main: 'Outfit', sans-serif;
   --font-display: 'Space Grotesk', sans-serif;
 
-  --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
   --radius-full: 9999px;

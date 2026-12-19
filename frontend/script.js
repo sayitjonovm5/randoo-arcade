@@ -591,7 +591,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const triggerChangePhotoBtn = document.getElementById('triggerChangePhotoBtn');
   const dropStatWins = document.getElementById('dropStatWins');
   const dropStatPlayed = document.getElementById('dropStatPlayed');
-  const dropStatReflex = document.getElementById('dropStatReflex');
   const logoutBtn = document.getElementById('logoutBtn');
 
   // Registration Avatar Elements
@@ -605,7 +604,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // Stats Display Elements
   const statTotalPlayed = document.getElementById('statTotalPlayed');
   const statTotalWins = document.getElementById('statTotalWins');
-  const statBestReaction = document.getElementById('statBestReaction');
   const statFavoriteGame = document.getElementById('statFavoriteGame');
   const statCardRPS = document.querySelector('#statCardRPS span');
   const statCardTTT = document.querySelector('#statCardTTT span');
@@ -800,8 +798,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const profile = getArcadeProfile();
       if (dropStatWins) dropStatWins.textContent = currentUser.stats?.totalWins || profile.totalWins || 0;
       if (dropStatPlayed) dropStatPlayed.textContent = currentUser.stats?.totalPlayed || profile.totalPlayed || 0;
-      const reflex = currentUser.stats?.bestReactionMs || profile.bestReactionMs;
-      if (dropStatReflex) dropStatReflex.textContent = reflex ? `${Math.round(reflex)}ms` : '--';
     } else {
       if (guestAuthActions) guestAuthActions.classList.remove('hidden');
       if (authBtn) {
@@ -903,17 +899,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (statCardRTT) {
         statCardRTT.textContent = rttBest ? `${Math.round(rttBest)} ms` : '--';
       }
-      if (statBestReaction) {
-        statBestReaction.textContent = rttBest ? `${Math.round(rttBest)}` : '--';
-      }
 
       const gameNames = {
         rps: 'Rock Paper Scissors',
         ttt: 'Tic-Tac-Toe',
         guess: 'Number Guesser',
-        dice: 'Roll The Dice',
-        hangman: 'Hangman Quest',
-        rtt: 'Reaction Time Test'
+        hangman: 'Hangman Quest'
       };
 
       let maxPlayed = 0;
@@ -933,8 +924,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (currentUser) {
       if (dropStatWins) dropStatWins.textContent = totalWins;
       if (dropStatPlayed) dropStatPlayed.textContent = totalPlayed;
-      const reflex = profile.games?.rtt?.bestMs || profile.bestReactionMs;
-      if (dropStatReflex) dropStatReflex.textContent = reflex ? `${Math.round(reflex)}ms` : '--';
       syncStatsToBackend();
     }
   }

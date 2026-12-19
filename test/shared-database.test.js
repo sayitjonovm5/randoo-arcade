@@ -1,4 +1,7 @@
 const { test } = require('node:test');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const assert = require('node:assert/strict');
 const { PGlite } = require('@electric-sql/pglite');
 const { createDatabaseService } = require('../shared-database');
@@ -67,10 +70,11 @@ test('independent instances share accounts, sessions and rankings without lost w
   } finally { await engine.close(); }
 });
 
-test('leaderboard strictly excludes bots from rankings and user count', async () => {
+test('leaderboard strictly excludes bots from rankings and user count', async t => {
   const EncryptedArcadeDB = require('../database');
-  const db = new EncryptedArcadeDB();
-  db.reset();
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'randoo-leaderboard-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const db = new EncryptedArcadeDB(path.join(directory, 'test.enc'));
 
   // Register real user
   await db.register('RealPlayer', 'password-123');
