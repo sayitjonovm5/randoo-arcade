@@ -18,9 +18,17 @@ test('API keeps both players and prefers explicit sessions over stale cookies', 
     return fetch(base + route, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
   }
   try {
+    const rejected = await post('/api/register', { username: 'fox@example.invalid', password: 'password-1' });
+    assert.equal(rejected.status, 400);
     const aliceResponse = await post('/api/register', { username: 'Alice', password: 'password-1' });
     assert.equal(aliceResponse.status, 201);
     const alice = await aliceResponse.json();
+    assert.equal(aliceResponse.headers.get('set-cookie'), null);
+    assert.equal(alice.user.passwordHash, undefined);
+    assert.equal(alice.user.email, undefined);
+    const login = await post('/api/login', { username: 'alice', password: 'password-1', allowCookies: true });
+    assert.equal(login.status, 200);
+    assert.match(login.headers.get('set-cookie'), /^randoo_session=/);
     const bob = await (await post('/api/register', { username: 'Bob', password: 'password-2' })).json();
     await post('/api/stats', { games: { guess: { played: 3, wins: 2 }, dice: { played: 900, wins: 900 } } },
       { Authorization: `Bearer ${alice.token}`, Cookie: `randoo_session=${bob.token}` });

@@ -94,7 +94,7 @@ function createDatabaseService({ pool, local, serverless = false } = {}) {
     return JSON.parse(Buffer.concat([decipher.update(payload.subarray(28)), decipher.final()]).toString('utf8'));
   }
   return Object.fromEntries(['countUsers', 'register', 'login', 'validateSession', 'destroySession',
-    'updateAvatar', 'syncUserStats', 'lobby', 'getLeaderboard', 'reset'].map(method => [method, (...args) => run(method, args)]));
+    'syncUserStats', 'lobby', 'getLeaderboard', 'reset'].map(method => [method, (...args) => run(method, args)]));
 }
 
 function configuredDatabase() {

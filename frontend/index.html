@@ -73,20 +73,12 @@
           </button>
           <div id="userDropdown" class="user-dropdown hidden">
             <div class="user-dropdown-header">
-              <div class="dropdown-avatar-wrap" id="dropdownAvatarWrap" title="Click to change profile photo">
+              <div class="dropdown-avatar-wrap" id="dropdownAvatarWrap">
                 <img id="dropdownAvatarImg" class="dropdown-avatar-img hidden" src="" alt="Profile Photo">
                 <span class="user-avatar-badge" id="dropdownAvatar">👾</span>
-                <label for="changeAvatarInput" class="avatar-edit-overlay" title="Upload new photo" aria-label="Change photo">
-                  <span>📷</span>
-                </label>
-                <input type="file" id="changeAvatarInput" accept="image/png, image/jpeg, image/webp, image/gif" class="hidden-file-input">
               </div>
               <div class="user-dropdown-info">
                 <span class="dropdown-username" id="dropdownUsername">Player</span>
-                <span class="dropdown-email" id="dropdownEmail">Verified Player</span>
-                <button type="button" id="triggerChangePhotoBtn" class="change-photo-btn">
-                  <span>📷</span> Change Photo
-                </button>
               </div>
             </div>
             <div class="user-dropdown-divider"></div>
@@ -464,11 +456,6 @@
         <span class="footer-title">RANDOO ARCADE</span>
         <p class="footer-desc">The modern web gaming laboratory.</p>
       </div>
-      <div class="footer-actions-wrap">
-        <button id="openCookieBannerBtn" class="cookie-config-btn" title="Manage Cookie Preferences">
-          <span>🍪</span> Cookie Settings
-        </button>
-      </div>
       <div class="footer-copyright">
         <p>Originally Created by <strong>Muhammadziyo Sayitjonov</strong></p>
         <p class="footer-meta">Remastered &bull; Multi-Device Responsive &bull; 2026 Edition</p>
@@ -499,30 +486,9 @@
           <label for="authUsername" class="form-label">Username</label>
           <div class="input-wrap">
             <span class="input-icon">👤</span>
-            <input type="text" id="authUsername" placeholder="e.g. CyberKnight" autocomplete="username" maxlength="24" required>
+            <input type="text" id="authUsername" placeholder="e.g. CyberKnight" autocomplete="username" maxlength="25" required>
           </div>
-          <span class="field-hint" id="usernameHint">Your gamer handle on the leaderboard</span>
-        </div>
-
-        <!-- Profile Photo Upload Field (Only for Register) -->
-        <div class="form-group" id="avatarGroup" style="display: none;">
-          <label class="form-label">Profile Photo (Optional)</label>
-          <div class="avatar-upload-row">
-            <div class="avatar-preview-box" id="regAvatarPreviewBox">
-              <img id="regAvatarImg" class="avatar-preview-img hidden" src="" alt="Avatar Preview">
-              <span id="regAvatarPlaceholder" class="avatar-preview-icon">👤</span>
-            </div>
-            <div class="avatar-upload-info">
-              <div class="avatar-upload-btn-row">
-                <label for="regAvatarInput" class="btn-upload-avatar" role="button" tabindex="0">
-                  <span>📁 Choose Image</span>
-                </label>
-                <input type="file" id="regAvatarInput" accept="image/png, image/jpeg, image/webp, image/gif" class="hidden-file-input">
-                <button type="button" id="removeAvatarBtn" class="btn-remove-avatar hidden">Remove</button>
-              </div>
-              <span class="field-hint">JPG, PNG, or WebP. Auto-centered square.</span>
-            </div>
-          </div>
+          <span class="field-hint" id="usernameHint">Use a public nickname, never your real name or email.</span>
         </div>
 
         <!-- Password Field (For both Login & Register) -->
@@ -538,8 +504,8 @@
         <!-- Cookie Option Notice / Checkbox -->
         <div class="cookie-auth-opt" id="cookieAuthOpt">
           <label class="checkbox-label">
-            <input type="checkbox" id="authCookieCheck" checked>
-            <span>Stay signed in across browser refreshes &amp; restarts (uses encrypted session cookie)</span>
+            <input type="checkbox" id="authCookieCheck">
+            <span>Stay signed in on this device</span>
           </label>
         </div>
 
@@ -550,23 +516,6 @@
           <span id="authSubmitText">Sign In</span>
         </button>
       </form>
-    </div>
-  </div>
-
-  <!-- Cookie Consent Banner -->
-  <div id="cookieBanner" class="cookie-banner hidden" role="region" aria-label="Cookie Preferences">
-    <div class="cookie-inner">
-      <div class="cookie-icon">🍪</div>
-      <div class="cookie-content">
-        <strong class="cookie-title">Persistent Player Session &amp; Cookies</strong>
-        <p class="cookie-desc">
-          To keep your player account and encrypted stats loaded automatically after refreshing or restarting your browser, Randoo Arcade needs to use an encrypted session cookie. Would you like to accept cookies?
-        </p>
-      </div>
-      <div class="cookie-actions">
-        <button id="acceptCookiesBtn" class="btn-cookie-accept">Accept Cookies</button>
-        <button id="declineCookiesBtn" class="btn-cookie-decline">Decline</button>
-      </div>
     </div>
   </div>
 

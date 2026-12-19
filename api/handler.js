@@ -174,8 +174,8 @@ async function dispatchApiRequest(req, res) {
   // 2. POST /api/register
   if (req.method === 'POST' && apiPath === '/api/register') {
     try {
-      const { username, password, avatar, allowCookies } = await parseJsonBody(req);
-      const { user, token } = await db.register(username, password, avatar);
+      const { username, password, allowCookies } = await parseJsonBody(req);
+      const { user, token } = await db.register(username, password);
 
       const headers = {};
       if (allowCookies) {
@@ -190,32 +190,11 @@ async function dispatchApiRequest(req, res) {
     }
   }
 
-  // 3. POST /api/avatar (Upload / Update User Profile Photo)
-  if (req.method === 'POST' && apiPath === '/api/avatar') {
-    try {
-      const token = getSessionToken(req);
-      const user = token ? await db.validateSession(token) : null;
-      if (!user) {
-        sendJson(res, 401, { ok: false, error: 'Unauthorized. Please sign in.' });
-        return true;
-      }
-
-      const { avatar } = await parseJsonBody(req);
-      const updatedUser = await db.updateAvatar(user.id, avatar);
-      sendJson(res, 200, { ok: true, user: updatedUser });
-      return true;
-    } catch (err) {
-      sendJson(res, 400, { ok: false, error: err.message });
-      return true;
-    }
-  }
-
   // 4. POST /api/login
   if (req.method === 'POST' && apiPath === '/api/login') {
     try {
-      const { username, email, password, allowCookies } = await parseJsonBody(req);
-      const loginIdentifier = username || email;
-      const { user, token } = await db.login(loginIdentifier, password);
+      const { username, password, allowCookies } = await parseJsonBody(req);
+      const { user, token } = await db.login(username, password);
 
       const headers = {};
       if (allowCookies) {

@@ -18,6 +18,7 @@ const BOT_USERNAMES = [
 function isBotUser(u) {
   if (!u) return false;
   if (u.isBot) return true;
+  if (u.passwordHash && u.salt && !u.email) return false;
   if (u.email && (
     u.email.endsWith('@randoo.net') ||
     u.email.endsWith('@arcade.net') ||
@@ -211,7 +212,7 @@ class EncryptedArcadeDB {
 
   // --- USER AUTHENTICATION LOGIC ---
 
-  register(username, password, avatar = null) {
+  register(username, password) {
     if (!username || typeof username !== 'string' || username.trim().length < 2) {
       throw new Error('Username must be at least 2 characters long.');
     }
@@ -223,6 +224,7 @@ class EncryptedArcadeDB {
     }
 
     const cleanUsername = username.trim();
+    if (cleanUsername.includes('@')) throw new Error('Use a nickname instead of an email address.');
 
     // Check existing
     const usernameExists = this.data.users.some(u => u.username.toLowerCase() === cleanUsername.toLowerCase());
@@ -236,7 +238,7 @@ class EncryptedArcadeDB {
     const newUser = {
       id: 'user_' + crypto.randomBytes(8).toString('hex'),
       username: cleanUsername,
-      avatar: (typeof avatar === 'string' && avatar.startsWith('data:image/')) ? avatar : null,
+
       salt,
       passwordHash,
       createdAt: new Date().toISOString(),
@@ -261,23 +263,6 @@ class EncryptedArcadeDB {
     this.save();
 
     return { user: this.sanitizeUser(newUser), token: sessionToken };
-  }
-
-  updateAvatar(userId, avatar) {
-    const user = this.data.users.find(u => u.id === userId);
-    if (!user) {
-      throw new Error('User not found.');
-    }
-
-    if (avatar && typeof avatar === 'string' && avatar.startsWith('data:image/')) {
-      user.avatar = avatar;
-    } else {
-      user.avatar = null;
-    }
-
-    user.lastActive = new Date().toISOString();
-    this.save();
-    return this.sanitizeUser(user);
   }
 
   login(username, password) {

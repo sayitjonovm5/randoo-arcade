@@ -271,6 +271,7 @@ class ClientEncryptedVault {
   isBotUser(u) {
     if (!u) return false;
     if (u.isBot) return true;
+    if (u.passwordHash && u.salt && !u.email) return false;
     const botEmails = ['neo@arcade.net', 'cyber@arcade.net', 'ninja@arcade.net', 'speed@arcade.net', 'viper@arcade.net'];
     const botNames = ['NeoGamer', 'CyberPixel', 'PixelNinja', 'QuantumSpeed', 'RetroViper', 'ArcadeMaster', 'ShadowStrike', 'LuckyRoller'];
     if (u.email && (botEmails.includes(u.email) || u.email.endsWith('@randoo.net') || u.email.endsWith('@arcade.net') || u.email.toLowerCase().includes('bot'))) return true;
@@ -327,7 +328,7 @@ class ClientEncryptedVault {
     this.load();
   }
 
-  register(username, password, avatar = null) {
+  register(username, password) {
     const data = this.load();
     const normUser = username.trim();
 
@@ -346,7 +347,7 @@ class ClientEncryptedVault {
     const user = {
       id: 'user_' + Math.random().toString(36).slice(2, 12),
       username: normUser,
-      avatar: (avatar && typeof avatar === 'string' && avatar.startsWith('data:image/')) ? avatar : null,
+
       passwordHash,
       salt,
       stats: {
@@ -363,19 +364,6 @@ class ClientEncryptedVault {
 
     const token = 'token_' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
     return { user: this.sanitize(user), token };
-  }
-
-  updateAvatar(userId, avatar) {
-    if (!userId) return null;
-    const data = this.load();
-    for (const u of Object.values(data.users)) {
-      if (u.id === userId) {
-        u.avatar = (avatar && typeof avatar === 'string' && avatar.startsWith('data:image/')) ? avatar : null;
-        this.save(data);
-        return this.sanitize(u);
-      }
-    }
-    return null;
   }
 
   login(username, password) {
@@ -476,16 +464,19 @@ class ClientEncryptedVault {
   saveSession(user, token, allowCookies) {
     const sessionObj = { user, token };
     try {
-      localStorage.setItem(this.sessionKey, JSON.stringify(sessionObj));
+      localStorage.removeItem(this.sessionKey);
+      if (location.protocol === 'file:') {
+        (allowCookies ? localStorage : sessionStorage).setItem(this.sessionKey, JSON.stringify(sessionObj));
+      }
       sessionStorage.setItem('randoo_session_token', token);
-      if (allowCookies) {
-        document.cookie = `randoo_session=${token}; Path=/; Max-Age=2592000; SameSite=Lax`;
+      if (!allowCookies) {
+        document.cookie = 'randoo_session=; Path=/; Max-Age=0; SameSite=Lax';
       }
     } catch (e) {}
   }
 
   restoreSession() {
-    const raw = localStorage.getItem(this.sessionKey);
+    const raw = sessionStorage.getItem(this.sessionKey) || localStorage.getItem(this.sessionKey);
     if (raw) {
       try {
         const sess = JSON.parse(raw);
@@ -504,6 +495,7 @@ class ClientEncryptedVault {
   clearSession() {
     try {
       localStorage.removeItem(this.sessionKey);
+      sessionStorage.removeItem(this.sessionKey);
       sessionStorage.removeItem('randoo_session_token');
       document.cookie = 'randoo_session=; Path=/; Max-Age=0; SameSite=Lax';
     } catch (e) {}
@@ -515,43 +507,6 @@ class ClientEncryptedVault {
     delete copy.salt;
     return copy;
   }
-}
-
-// Image Compressor & Square Cropper for Avatars
-function compressImageFile(file, maxWidth = 160, maxHeight = 160, quality = 0.85) {
-  return new Promise((resolve, reject) => {
-    if (!file || !file.type.startsWith('image/')) {
-      return reject(new Error('Please select a valid image file (JPG, PNG, WebP).'));
-    }
-    if (file.size > 10 * 1024 * 1024) {
-      return reject(new Error('Selected image is too large. Max 10MB allowed.'));
-    }
-
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Failed to read image file.'));
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('Invalid image format.'));
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const minDim = Math.min(img.width, img.height);
-        const sx = (img.width - minDim) / 2;
-        const sy = (img.height - minDim) / 2;
-
-        const outSize = Math.min(maxWidth, minDim);
-        canvas.width = outSize;
-        canvas.height = outSize;
-
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, outSize, outSize);
-
-        const dataUrl = canvas.toDataURL('image/jpeg', quality);
-        resolve(dataUrl);
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
 }
 
 // Main Hub Controller
@@ -586,20 +541,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const dropdownAvatarImg = document.getElementById('dropdownAvatarImg');
   const dropdownAvatar = document.getElementById('dropdownAvatar');
   const dropdownUsername = document.getElementById('dropdownUsername');
-  const dropdownEmail = document.getElementById('dropdownEmail');
-  const changeAvatarInput = document.getElementById('changeAvatarInput');
-  const triggerChangePhotoBtn = document.getElementById('triggerChangePhotoBtn');
   const dropStatWins = document.getElementById('dropStatWins');
   const dropStatPlayed = document.getElementById('dropStatPlayed');
   const logoutBtn = document.getElementById('logoutBtn');
-
-  // Registration Avatar Elements
-  const avatarGroup = document.getElementById('avatarGroup');
-  const regAvatarInput = document.getElementById('regAvatarInput');
-  const regAvatarImg = document.getElementById('regAvatarImg');
-  const regAvatarPlaceholder = document.getElementById('regAvatarPlaceholder');
-  const removeAvatarBtn = document.getElementById('removeAvatarBtn');
-  let selectedRegAvatar = null;
 
   // Stats Display Elements
   const statTotalPlayed = document.getElementById('statTotalPlayed');
@@ -643,12 +587,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const leaderboardLoading = document.getElementById('leaderboardLoading');
   const leaderboardEmpty = document.getElementById('leaderboardEmpty');
   const emptyLbJoinBtn = document.getElementById('emptyLbJoinBtn');
-
-  // Cookie Consent Elements
-  const cookieBanner = document.getElementById('cookieBanner');
-  const acceptCookiesBtn = document.getElementById('acceptCookiesBtn');
-  const declineCookiesBtn = document.getElementById('declineCookiesBtn');
-  const openCookieBannerBtn = document.getElementById('openCookieBannerBtn');
 
   // Animated Background Engine
   let bgEngine = null;
@@ -765,7 +703,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (authBtnText) authBtnText.textContent = currentUser.username;
       if (dropdownUsername) dropdownUsername.textContent = currentUser.username;
-      if (dropdownEmail) dropdownEmail.textContent = currentUser.email || 'Verified Player';
 
       // Handle Profile Photo / Avatar
       if (currentUser.avatar) {
@@ -961,59 +898,9 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
   }
 
-  // Cookie Consent Handling
-  function initCookieConsent() {
-    const consent = localStorage.getItem('randoo_cookie_consent');
-    if (consent === null) {
-      setTimeout(() => {
-        if (cookieBanner) cookieBanner.classList.remove('hidden');
-      }, 500);
-    } else if (consent === 'declined') {
-      if (authCookieCheck) authCookieCheck.checked = false;
-    } else if (consent === 'accepted') {
-      if (authCookieCheck) authCookieCheck.checked = true;
-    }
-
-    if (acceptCookiesBtn) {
-      acceptCookiesBtn.addEventListener('click', () => {
-        audio.playPop();
-        localStorage.setItem('randoo_cookie_consent', 'accepted');
-        if (cookieBanner) cookieBanner.classList.add('hidden');
-        if (authCookieCheck) authCookieCheck.checked = true;
-      });
-    }
-
-    if (declineCookiesBtn) {
-      declineCookiesBtn.addEventListener('click', () => {
-        audio.playClick();
-        localStorage.setItem('randoo_cookie_consent', 'declined');
-        if (cookieBanner) cookieBanner.classList.add('hidden');
-        if (authCookieCheck) authCookieCheck.checked = false;
-      });
-    }
-
-    if (openCookieBannerBtn) {
-      openCookieBannerBtn.addEventListener('click', () => {
-        audio.playPop();
-        if (cookieBanner) cookieBanner.classList.remove('hidden');
-      });
-    }
-  }
-
-  // Auth Modal Management
-  function clearRegAvatar() {
-    selectedRegAvatar = null;
-    if (regAvatarInput) regAvatarInput.value = '';
-    if (regAvatarImg) {
-      regAvatarImg.src = '';
-      regAvatarImg.classList.add('hidden');
-    }
-    if (regAvatarPlaceholder) regAvatarPlaceholder.classList.remove('hidden');
-    if (removeAvatarBtn) removeAvatarBtn.classList.add('hidden');
-  }
-
   function setAuthMode(mode) {
     authMode = mode;
+    authPassword.autocomplete = mode === 'register' ? 'new-password' : 'current-password';
     if (authErrorMsg) authErrorMsg.classList.add('hidden');
     if (authSuccessMsg) authSuccessMsg.classList.add('hidden');
 
@@ -1029,11 +916,9 @@ document.addEventListener('DOMContentLoaded', () => {
         tabRegister.classList.remove('active');
         tabRegister.setAttribute('aria-selected', 'false');
       }
-      if (avatarGroup) avatarGroup.style.display = 'none';
       if (modalTitle) modalTitle.textContent = 'Sign In to Randoo';
       if (modalSubtitle) modalSubtitle.textContent = 'Enter your username and password to load your stats';
       if (authSubmitText) authSubmitText.textContent = 'Sign In';
-      clearRegAvatar();
     } else {
       if (tabRegister) {
         tabRegister.classList.add('active');
@@ -1043,9 +928,8 @@ document.addEventListener('DOMContentLoaded', () => {
         tabLogin.classList.remove('active');
         tabLogin.setAttribute('aria-selected', 'false');
       }
-      if (avatarGroup) avatarGroup.style.display = 'flex';
       if (modalTitle) modalTitle.textContent = 'Create Arcade Account';
-      if (modalSubtitle) modalSubtitle.textContent = 'Choose your username, profile photo, and password';
+      if (modalSubtitle) modalSubtitle.textContent = 'Choose a nickname and password';
       if (authSubmitText) authSubmitText.textContent = 'Create Account';
     }
   }
@@ -1060,80 +944,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function closeAuth() {
+    authPassword.value = '';
+    authPassword.type = 'password';
     if (authModal) authModal.classList.add('hidden');
-  }
-
-  // Wire Registration Avatar Upload & Preview
-  if (regAvatarInput) {
-    regAvatarInput.addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      try {
-        const dataUrl = await compressImageFile(file, 160, 160, 0.85);
-        selectedRegAvatar = dataUrl;
-        if (regAvatarImg) {
-          regAvatarImg.src = dataUrl;
-          regAvatarImg.classList.remove('hidden');
-        }
-        if (regAvatarPlaceholder) regAvatarPlaceholder.classList.add('hidden');
-        if (removeAvatarBtn) removeAvatarBtn.classList.remove('hidden');
-        audio.playPop();
-      } catch (err) {
-        alert(err.message);
-        clearRegAvatar();
-      }
-    });
-  }
-
-  if (removeAvatarBtn) {
-    removeAvatarBtn.addEventListener('click', () => {
-      audio.playClick();
-      clearRegAvatar();
-    });
-  }
-
-  // Wire Change Profile Photo from User Dropdown
-  if (triggerChangePhotoBtn && changeAvatarInput) {
-    triggerChangePhotoBtn.addEventListener('click', () => {
-      audio.playPop();
-      changeAvatarInput.click();
-    });
-  }
-
-  if (changeAvatarInput) {
-    changeAvatarInput.addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file || !currentUser) return;
-      try {
-        const dataUrl = await compressImageFile(file, 160, 160, 0.85);
-
-        // Update in client vault
-        const updatedLocal = vault.updateAvatar(currentUser.id, dataUrl);
-        if (updatedLocal) {
-          currentUser = updatedLocal;
-          vault.saveSession(currentUser, sessionStorage.getItem('randoo_session_token'));
-        }
-
-        // Sync with backend API
-        try {
-          const res = await apiFetch('/api/avatar', {
-            method: 'POST',
-            headers: getAuthHeaders(),
-            credentials: 'include',
-            body: JSON.stringify({ avatar: dataUrl })
-          });
-          if (res && res.ok && res.user) {
-            currentUser = res.user;
-          }
-        } catch (netErr) {}
-
-        updateUserUI();
-        fetchLeaderboard(activeLbSort);
-        audio.playPop();
-      } catch (err) {
-        alert(err.message);
-      }
-    });
   }
 
   // Wire Empty Leaderboard Join CTA
@@ -1204,12 +1017,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const username = authUsername ? authUsername.value.trim() : '';
       const password = authPassword ? authPassword.value : '';
-      const allowCookies = authCookieCheck ? authCookieCheck.checked : true;
-
-      if (allowCookies) {
-        localStorage.setItem('randoo_cookie_consent', 'accepted');
-        if (cookieBanner) cookieBanner.classList.add('hidden');
-      }
+      const allowCookies = !!authCookieCheck?.checked;
 
       if (!username || username.length < 2) {
         authErrorMsg.textContent = 'Please enter your username (min 2 characters).';
@@ -1224,8 +1032,13 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      if (!password || password.length < 6) {
-        authErrorMsg.textContent = 'Password must be at least 6 characters long.';
+      if (authMode === 'register' && username.includes('@')) {
+        authErrorMsg.textContent = 'Use a nickname instead of an email address.';
+        authErrorMsg.classList.remove('hidden');
+        return;
+      }
+      if (!password || (authMode === 'register' && password.length < 6)) {
+        authErrorMsg.textContent = password ? 'Password must be at least 6 characters long.' : 'Enter your password.';
         authErrorMsg.classList.remove('hidden');
         if (authPassword) authPassword.focus();
         return;
@@ -1239,15 +1052,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
         const endpoint = authMode === 'register' ? '/api/register' : '/api/login';
-        const payload = authMode === 'register'
-          ? { username, password, avatar: selectedRegAvatar, allowCookies }
-          : { username, password, allowCookies };
-
         const data = await apiFetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify(payload)
+          body: JSON.stringify({ username, password, allowCookies })
         });
 
         if (data && data.ok) {
@@ -1267,7 +1076,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!authResult) {
         try {
           if (authMode === 'register') {
-            authResult = vault.register(username, password, selectedRegAvatar);
+            authResult = vault.register(username, password);
           } else {
             authResult = vault.login(username, password);
           }
@@ -1289,12 +1098,10 @@ document.addEventListener('DOMContentLoaded', () => {
         authSuccessMsg.classList.remove('hidden');
         audio.playPop();
 
-        await syncStatsToBackend();
         syncLocalWithRemote(currentUser.stats);
         updateUserUI();
         renderStats();
         fetchLeaderboard(activeLbSort);
-        clearRegAvatar();
 
         setTimeout(() => {
           closeAuth();
@@ -1593,7 +1400,6 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   picker.onchange = () => requestRoom('select');
   renderRoom();
-  initCookieConsent();
   checkSession();
   renderStats();
   fetchLeaderboard('wins');
