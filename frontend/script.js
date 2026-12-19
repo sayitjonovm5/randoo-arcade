@@ -668,7 +668,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = await res.json();
       if (!res.ok) { const error = new Error(data.error || 'Account service unavailable.'); error.apiResponse = true; throw error; }
       return data;
-    } catch (e) { if (e.apiResponse) throw e; }
+    } catch (e) {
+      if (options.signal?.aborted) throw new Error('Request timed out. Please try again.');
+      if (e.apiResponse) throw e;
+    }
 
     // Only fallback to localhost:8085 when developing locally, avoiding Mixed-Content on Vercel
     const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
@@ -1047,67 +1050,36 @@ document.addEventListener('DOMContentLoaded', () => {
       authSubmitBtn.disabled = true;
       authSubmitText.textContent = authMode === 'register' ? 'Creating...' : 'Signing In...';
 
-      let authResult = null;
-      let authFailure = '';
-
       try {
-        const endpoint = authMode === 'register' ? '/api/register' : '/api/login';
-        const data = await apiFetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ username, password, allowCookies })
-        });
-
-        if (data && data.ok) {
-          authResult = data;
+        const registering = authMode === 'register';
+        let result;
+        if (window.location.protocol === 'file:') {
+          result = registering ? vault.register(username, password) : vault.login(username, password);
+        } else {
+          result = await apiFetch(registering ? '/api/register' : '/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            signal: AbortSignal.timeout(15000),
+            body: JSON.stringify({ username, password, allowCookies })
+          });
         }
-      } catch (networkErr) {
-        authFailure = networkErr.message;
-      }
-
-      if (!authResult && window.location.protocol !== 'file:') {
-        authErrorMsg.textContent = authFailure || 'Account service unavailable. Please try again later.';
-        authErrorMsg.classList.remove('hidden');
-        authSubmitBtn.disabled = false;
-        authSubmitText.textContent = authMode === 'register' ? 'Create Account' : 'Sign In';
-        return;
-      }
-      if (!authResult) {
-        try {
-          if (authMode === 'register') {
-            authResult = vault.register(username, password);
-          } else {
-            authResult = vault.login(username, password);
-          }
-        } catch (vaultErr) {
-          authErrorMsg.textContent = vaultErr.message;
-          authErrorMsg.classList.remove('hidden');
-          audio.playClick();
-          authSubmitBtn.disabled = false;
-          authSubmitText.textContent = authMode === 'register' ? 'Create Account' : 'Sign In';
-          return;
-        }
-      }
-
-      if (authResult && authResult.user) {
-        selectAccount(authResult.user);
-        vault.saveSession(currentUser, authResult.token, allowCookies);
-
-        authSuccessMsg.textContent = authMode === 'register' ? 'Account created successfully!' : 'Signed in successfully!';
-        authSuccessMsg.classList.remove('hidden');
-        audio.playPop();
-
-        syncLocalWithRemote(currentUser.stats);
+        if (!result?.user) throw new Error('Account service unavailable. Please try again.');
+        selectAccount(result.user);
+        vault.saveSession(currentUser, result.token, allowCookies);
         updateUserUI();
+        closeAuth();
+        setAuthMode('login');
+        syncLocalWithRemote(currentUser.stats);
         renderStats();
         fetchLeaderboard(activeLbSort);
-
-        setTimeout(() => {
-          closeAuth();
-          authSubmitBtn.disabled = false;
-          setAuthMode('login');
-        }, 700);
+      } catch (error) {
+        authErrorMsg.textContent = error.apiResponse || error.name === 'Error'
+          ? error.message : 'Could not load your account. Refresh the page and try again.';
+        authErrorMsg.classList.remove('hidden');
+      } finally {
+        authSubmitBtn.disabled = false;
+        authSubmitText.textContent = authMode === 'register' ? 'Create Account' : 'Sign In';
       }
     });
   }

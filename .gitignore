@@ -19,3 +19,5 @@ scratch/
 !.env.example
 
 .vercel
+
+/dist/
