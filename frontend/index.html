@@ -135,6 +135,32 @@
         </div>
       </div>
 
+      <section id="lobby" aria-labelledby="lobbyTitle">
+        <div class="room-row">
+          <div>
+            <h2 id="lobbyTitle">Two-player lobby</h2>
+            <p id="roomHint">Sign in to host or join a private lobby.</p>
+          </div>
+          <button id="roomLogin">Sign in</button>
+          <form id="roomEntry" hidden>
+            <button type="button" id="roomCreate">Create lobby</button>
+            <input id="roomCode" aria-label="Invite code" placeholder="Invite code" maxlength="8" required autocomplete="off">
+            <button>Join</button>
+          </form>
+          <button id="roomLeave" hidden>Leave</button>
+        </div>
+        <div id="roomPanel" hidden>
+          <div class="room-row">
+            <button id="roomCopy" title="Copy invite code"></button>
+            <strong id="roomPlayers" aria-live="polite"></strong>
+            <select id="roomGame" aria-label="Selected game">
+              <option value="" disabled>Choose a game</option>
+            </select>
+          </div>
+        </div>
+        <p id="roomMessage" role="status"></p>
+      </section>
+
       <!-- Filter & Search Controls -->
       <div class="filter-controls">
         <div class="filter-tabs" role="tablist">

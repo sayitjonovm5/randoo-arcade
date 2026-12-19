@@ -720,8 +720,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Network Fetch with localhost port 8085 fallback (safe for both local dev and production CDN)
+  const isHttp = ['http:', 'https:'].includes(window.location.protocol);
   async function apiFetch(endpoint, options = {}) {
-    const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+
     if (!isHttp) throw new Error('Static/file context');
 
     try {
@@ -755,6 +756,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Update Header UI for User State
   function updateUserUI() {
+    setLobbyAccount(currentUser?.id);
     if (currentUser) {
       if (guestAuthActions) guestAuthActions.classList.add('hidden');
       if (authBtn) {
@@ -1398,9 +1400,9 @@ document.addEventListener('DOMContentLoaded', () => {
               ${youBadge}
             </div>
           </td>
-          <td class="col-wins wins-cell"><strong>${p.totalWins}</strong></td>
-          <td class="col-played">${p.totalPlayed}</td>
-          <td class="col-rate rate-cell">
+          <td class="col-wins wins-cell" data-label="Wins"><strong>${p.totalWins}</strong></td>
+          <td class="col-played" data-label="Played">${p.totalPlayed}</td>
+          <td class="col-rate rate-cell" data-label="Win rate">
             <span class="win-rate-pill">
               <span>${winRate}%</span>
             </span>
@@ -1501,6 +1503,85 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('storage', renderStats);
 
   // Initialize Systems
+  const lobby = document.getElementById('lobby');
+  const control = name => lobby.querySelector('#room' + name);
+  const picker = control('Game');
+  for (const card of gameCards) {
+    picker.add(new Option(card.querySelector('.card-title').textContent, card.dataset.gameId));
+  }
+
+  let account, room, requestId = 0, poll;
+  function setLobbyAccount(id) {
+    if (account === id) return;
+    account = id;
+    clearTimeout(poll);
+    requestId++;
+    room = null;
+    control('Message').textContent = '';
+    control('Code').value = '';
+    renderRoom();
+    if (id && isHttp) requestRoom('status');
+  }
+
+  function renderRoom() {
+    const online = account && isHttp;
+    control('Login').hidden = !!online || !isHttp;
+    control('Entry').hidden = !online || !!room;
+    control('Panel').hidden = control('Leave').hidden = !room;
+    control('Hint').textContent = !isHttp ? 'Open Randoo online to use multiplayer.'
+      : !account ? 'Sign in to host or join a private lobby.'
+      : 'Create a private room or enter an invite code.';
+    if (!room) return;
+    control('Hint').textContent = (room.isHost ? 'Share your code and pick a game.' : 'The host picks the game.')
+      + ' Lobby only · closes at ' + new Date(room.expires).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    control('Copy').textContent = room.code + '  ·  Copy';
+    control('Leave').textContent = room.isHost ? 'Close lobby' : 'Leave lobby';
+    control('Players').textContent = room.host + ' (host)  +  ' + (room.guest || 'Waiting for player…');
+    picker.disabled = !room.isHost;
+    if (picker.value !== (room.game || '')) picker.value = room.game || '';
+  }
+
+  async function requestRoom(action) {
+    clearTimeout(poll);
+    const id = ++requestId;
+    const code = room?.code || control('Code').value.trim().toUpperCase();
+    const buttons = lobby.querySelectorAll('button');
+    buttons.forEach(button => button.disabled = action !== 'status');
+    try {
+      const data = await apiFetch('/api/lobby', {
+        method: 'POST', headers: getAuthHeaders(), credentials: 'include',
+        body: JSON.stringify({ action, code, game: picker.value })
+      });
+      if (id !== requestId) return;
+      control('Message').textContent = room && !data.room && action === 'status' ? 'Lobby closed or expired.' : '';
+      room = data.room;
+      if (room) control('Code').value = '';
+    } catch (error) {
+      if (id !== requestId) return;
+      control('Message').textContent = error.message;
+    } finally {
+      if (id === requestId) {
+        buttons.forEach(button => button.disabled = false);
+        renderRoom();
+        if (room) poll = setTimeout(() => requestRoom('status'), 4000);
+      }
+    }
+  }
+
+  control('Login').onclick = () => openAuth('login');
+  control('Create').onclick = () => requestRoom('create');
+  control('Entry').onsubmit = event => { event.preventDefault(); requestRoom('join'); };
+  control('Leave').onclick = () => requestRoom('leave');
+  control('Copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(room.code);
+      control('Message').textContent = 'Invite code copied.';
+    } catch {
+      control('Message').textContent = 'Copy the eight characters shown above.';
+    }
+  };
+  picker.onchange = () => requestRoom('select');
+  renderRoom();
   initCookieConsent();
   checkSession();
   renderStats();

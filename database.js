@@ -384,6 +384,64 @@ class EncryptedArcadeDB {
 
   // --- PUBLIC LEADERBOARD QUERY ---
 
+  lobby(token, input = {}) {
+    const user = this.validateSession(token);
+    if (!user) return { status: 401, error: 'Sign in to use multiplayer.' };
+    const { action, code, game } = input || {};
+    const now = Date.now();
+    const rooms = (this.data.lobbies || []).filter(r => r.expires > now);
+    let room = rooms.find(r => r.host === user.id || r.guest === user.id);
+    const conflict = error => ({ status: 409, error });
+
+    if (action === 'create' || action === 'join') {
+      if (room) return conflict('Leave your current lobby first.');
+      if (action === 'create') {
+        let invite;
+        do {
+          invite = crypto.randomBytes(4).toString('hex').toUpperCase();
+        } while (rooms.some(r => r.code === invite));
+        room = { code: invite, host: user.id, guest: null, game: null, expires: now + 3600000 };
+        rooms.push(room);
+      } else {
+        const target = rooms.find(r => r.code === code);
+        if (!target || target.guest) return conflict('This code is invalid, expired or full.');
+        room = { ...target, guest: user.id };
+        rooms[rooms.indexOf(target)] = room;
+      }
+    } else if (action === 'leave' || action === 'select') {
+      if (!room || room.code !== code) return conflict('Lobby no longer available.');
+      const index = rooms.indexOf(room);
+      if (action === 'leave') {
+        if (room.host === user.id) rooms.splice(index, 1);
+        else rooms[index] = { ...room, guest: null };
+        room = null;
+      } else {
+        if (room.host !== user.id) return { status: 403, error: 'Only the host can pick a game.' };
+        if (!['rps', 'ttt', 'guess', 'dice', 'hangman', 'rtt'].includes(game)) {
+          return { status: 400, error: 'Choose an arcade game.' };
+        }
+        room = { ...room, game };
+        rooms[index] = room;
+      }
+    } else if (action !== 'status') {
+      return { status: 400, error: 'Unknown lobby action.' };
+    }
+
+    if (action !== 'status') {
+      const previous = this.data.lobbies;
+      this.data.lobbies = rooms;
+      if (!this.save()) {
+        this.data.lobbies = previous;
+        throw new Error('Could not save lobby');
+      }
+    }
+    const name = id => this.data.users.find(u => u.id === id)?.username;
+    return { room: room && {
+      code: room.code, game: room.game, expires: room.expires,
+      isHost: room.host === user.id, host: name(room.host), guest: name(room.guest)
+    } || null };
+  }
+
   getLeaderboard(sortBy = 'wins', limit = 25) {
     const list = this.data.users.filter(u => !isBotUser(u)).map(u => {
       const stats = rankedStats(u.stats);

@@ -45,6 +45,21 @@ test('independent instances share accounts, sessions and rankings without lost w
     const [alice, bob] = await Promise.all([
       a.register('Alice', 'password-1'), b.register('Bob', 'password-2')
     ]);
+    const created = await a.lobby(alice.token, { action: 'create' });
+    const code = created.room.code;
+    const join = { action: 'join', code };
+    assert.equal((await b.lobby(null, join)).status, 401);
+    assert.equal((await b.lobby(alice.token, join)).status, 409);
+    assert.equal((await b.lobby(bob.token, join)).room.guest, 'Bob');
+    const select = { action: 'select', code, game: 'ttt' };
+    assert.equal((await b.lobby(bob.token, select)).status, 403);
+    assert.equal((await a.lobby(alice.token, { ...select, game: 'invalid' })).status, 400);
+    await a.lobby(alice.token, select);
+    assert.equal((await b.lobby(bob.token, { action: 'status' })).room.game, 'ttt');
+    await b.lobby(bob.token, { action: 'leave', code });
+    await b.lobby(bob.token, join);
+    await a.lobby(alice.token, { action: 'leave', code });
+    assert.equal((await b.lobby(bob.token, { action: 'status' })).room, null);
     assert.equal((await b.validateSession(alice.token)).username, 'Alice');
     await Promise.all([
       a.syncUserStats(alice.user.id, { totalWins: 1000, games: { rps: { played: 5, wins: 3 }, dice: { played: 999, wins: 999 } } }),

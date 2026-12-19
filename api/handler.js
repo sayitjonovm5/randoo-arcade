@@ -240,6 +240,16 @@ async function dispatchApiRequest(req, res) {
     return true;
   }
 
+  if (req.method === 'POST' && apiPath === '/api/lobby') {
+    if (req.headers['content-type']?.split(';')[0] !== 'application/json') {
+      sendJson(res, 415, { error: 'Expected JSON.' });
+      return true;
+    }
+    const result = await db.lobby(getSessionToken(req), await parseJsonBody(req));
+    sendJson(res, result.status || 200, result);
+    return true;
+  }
+
   // 6. GET /api/me (Current Authenticated User)
   if (req.method === 'GET' && apiPath === '/api/me') {
     const token = getSessionToken(req);

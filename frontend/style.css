@@ -2207,29 +2207,72 @@ body {
 /* ==========================================================================
    RESPONSIVE DESIGN QUERIES
    ========================================================================== */
+#authBtnText {
+  max-width: 12rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 1024px) {
+  .header-actions > .action-btn .btn-text { display: none; }
+  .header-actions .action-btn {
+    transition-property: background-color, border-color, color, transform, box-shadow;
+    min-width: 44px;
+    min-height: 44px;
+    padding: .4rem .6rem;
+    justify-content: center;
+  }
+  .header-actions > .action-btn { padding: 0; }
+  .leaderboard-table :is(th, td) { padding: .8rem .55rem; }
+  .player-name { white-space: normal; overflow-wrap: anywhere; }
+}
+
 @media (max-width: 768px) {
   .site-header {
     padding: 0.75rem 1rem;
   }
   
-  .header-actions #themeToggleBtn .btn-text,
-  .header-actions #soundToggleBtn .btn-text,
-  .header-actions #resetStatsBtn .btn-text {
-    display: none;
+  #authBtnText { max-width: 6rem; }
+  .header-actions, .guest-auth-actions { gap: .35rem; }
+  .leaderboard-card { padding: .75rem; }
+  .leaderboard-table, .leaderboard-table tbody { display: block; }
+  .leaderboard-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
-  
-  .guest-auth-actions .btn-text,
-  #authBtnText {
-    display: inline-block;
-    font-size: 0.82rem;
+  .leaderboard-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .75rem .25rem;
+    align-items: center;
+    padding: .9rem .5rem;
   }
-
-  .guest-auth-actions {
-    gap: 0.35rem;
+  .leaderboard-table tr + tr { border-top: 1px solid var(--border-subtle); }
+  .leaderboard-table td {
+    padding: 0;
+    border: 0;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
-  
-  .action-btn {
-    padding: 0.45rem 0.7rem;
+  .leaderboard-table .col-rank { grid-area: 1 / 1; justify-self: start; }
+  .leaderboard-table .col-player {
+    grid-area: 1 / 1 / 2 / -1;
+    padding-left: 2.65rem;
+    text-align: left;
+  }
+  .player-cell { gap: .45rem; }
+  .leaderboard-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: .75rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-bottom: .3rem;
   }
 
   .main-content {
@@ -2300,8 +2343,56 @@ body {
   }
 }
 
+@media (max-width: 640px) {
+  .brand-text { display: none; }
+  .header-inner { gap: .4rem; }
+}
+
+@media (max-width: 480px) {
+  .site-header { padding: .6rem .75rem; }
+  .guest-auth-actions .btn-text, #authBtnText { display: none; }
+  .guest-auth-actions .action-btn { padding: 0; }
+  .header-actions, .guest-auth-actions { gap: .25rem; }
+  .lb-tab { flex: 1; justify-content: center; padding: .4rem .2rem; min-height: 44px; }
+}
+
 @media (min-width: 769px) and (max-width: 1024px) {
   .games-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+/* Private multiplayer lobby */
+#lobby {
+  margin: 1.5rem auto;
+  padding: 1.15rem 1.4rem;
+  background: linear-gradient(115deg, rgba(79,172,254,.1), transparent), var(--bg-card);
+  border: 1px solid var(--border-glow);
+  border-radius: 18px;
+  text-align: left;
+}
+#lobby [hidden] { display: none; }
+#lobby h2 { font-size: 1.2rem; }
+#lobby p { color: var(--text-muted); font-size: .9rem; }
+#lobby .room-row, #roomEntry {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .75rem;
+}
+#roomPanel, #roomMessage:not(:empty) { margin-top: 1rem; }
+#lobby :is(input, button, select) {
+  border-radius: 10px;
+  border: 1px solid var(--border-glow);
+  color: var(--text-main);
+  background: var(--bg-secondary);
+  padding: .65rem .9rem;
+  min-height: 44px;
+  font: inherit;
+  max-width: 100%;
+}
+#lobby button { cursor: pointer; font-weight: 600; }
+#lobby button:hover { border-color: var(--accent-cyan); }
+#lobby :is(#roomCreate, #roomLogin) { background: var(--accent-cyan); color: var(--bg-primary); }
+#roomCode { width: 9rem; text-transform: uppercase; }
+#roomPlayers { overflow-wrap: anywhere; }
