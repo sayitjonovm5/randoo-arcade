@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ugolki · Corners | Randoo</title>
+    <link rel="icon" href="../art/ugolki.svg" />
+    <link rel="stylesheet" href="../art.css" />
+    <link rel="stylesheet" href="corners.css" />
+    <script src="../art.js" defer></script>
+    <script src="../audio.js" defer></script>
+    <script src="rules.js" defer></script>
+    <script src="ai.js" defer></script>
+    <script src="board.js" defer></script>
+    <script src="solo.js" defer></script>
+  </head>
+  <body class="corners-page">
+    <header>
+      <a href="../index.html" aria-label="Arcade home"><img src="../art/home.svg" alt="" /> Randoo</a>
+      <div>
+        <button id="theme" aria-label="Change theme"></button
+        ><button id="sound" aria-label="Toggle sound"></button>
+      </div>
+    </header>
+    <main>
+      <div class="ug-intro">
+        <div>
+          <h1><img src="../art/ugolki.svg" alt="" /> Ugolki</h1>
+          <p>Race your pieces into the opposite corner.</p>
+        </div>
+        <a href="../index.html#lobby" id="online">Play online</a>
+      </div>
+      <details class="ug-setup" open>
+        <summary>Set up a game</summary>
+        <section id="settings">
+          <label
+            >Opponent<select id="mode">
+              <option value="ai">Computer</option>
+              <option value="local">Local friend</option>
+            </select></label
+          >
+          <label>Board<select id="variant"></select></label>
+          <label>Difficulty<select id="level"></select></label>
+          <label
+            >Play as<select id="side">
+              <option value="0">White</option>
+              <option value="1">Black</option>
+            </select></label
+          >
+          <button id="start">New game</button>
+          <details>
+            <summary>Game settings</summary>
+            <div class="ug-options">
+              <label
+                >Leave home by turn<input id="deadline" type="number" min="0" max="500" value="40"
+              /></label>
+              <label>Turn limit per side<input id="limit" type="number" min="0" max="500" value="0" /></label>
+              <label
+                >Thinking time (ms)<input id="budget" type="number" min="10" max="10000" value="750"
+              /></label>
+              <label><input type="checkbox" id="repeat" checked /> Threefold draw</label>
+            </div>
+            <p>Zero disables a turn limit. Changes take effect on New game.</p>
+          </details>
+        </section>
+      </details>
+      <div id="game"></div>
+      <section id="records"></section>
+    </main>
+  </body>
+</html>

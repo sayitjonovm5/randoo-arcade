@@ -1,0 +1,44 @@
+{
+  "seed": 74,
+  "games": 6,
+  "config": {
+    "variant": "classic4",
+    "deadline": 40,
+    "limit": 120,
+    "repetition": true
+  },
+  "players": [
+    {
+      "level": 5,
+      "ms": 65,
+      "wins": 3,
+      "losses": 3,
+      "draws": 0,
+      "calculations": 298,
+      "maxMs": 67.05049999999937,
+      "nodes": 80002,
+      "maxDepth": 5,
+      "winPct": 50,
+      "avgMs": 64.55565268456385
+    },
+    {
+      "level": 4,
+      "ms": 65,
+      "wins": 3,
+      "losses": 3,
+      "draws": 0,
+      "calculations": 298,
+      "maxMs": 68.65230000000065,
+      "nodes": 214928,
+      "maxDepth": 12,
+      "winPct": 50,
+      "avgMs": 64.0382604026846
+    }
+  ],
+  "avgPlies": 99.33333333333333,
+  "repeats": 0,
+  "repeatPct": 0,
+  "whiteWins": 2,
+  "blackWins": 4,
+  "whiteAdvantagePct": -33.333333333333336
+}

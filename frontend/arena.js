@@ -9,7 +9,7 @@ function createArena(root, send) {
   };
   const hands = ['[rock] Rock', '[paper] Paper', '[scissors] Scissors'];
   const dice = ['[die1]','[die2]','[die3]','[die4]','[die5]','[die6]'];
-  let previous, cueTimer, offset = 0;
+  let previous, cueTimer, offset = 0, corners, seenGame, seenMoves;
 
   function add(parent, tag, text, cls = '') {
     const el = document.createElement(tag);
@@ -27,11 +27,13 @@ function createArena(root, send) {
 
   function render(room) {
     const key = JSON.stringify(room);
-    if (previous === key) return;
+    if (previous === key) { corners?.recover(); return; }
+    corners?.dispose();
+    corners = null;
     previous = key;
     clearTimeout(cueTimer);
     root.replaceChildren();
-    root.hidden = !room?.guest || !room.game;
+    root.hidden = !room?.game || (!room.guest && room.game !== 'ugolki');
     if (root.hidden) return;
 
     const { game, match: m } = room;
@@ -42,7 +44,19 @@ function createArena(root, send) {
     const myTurn = playing && m.turn === me;
     const status = add(root, 'h3', '');
     status.setAttribute('role', 'status');
-    add(root, 'p', rules[game]);
+    if (game === 'ugolki') {
+      const variant = add(root,'select','');
+      variant.setAttribute('aria-label','Ugolki variant');
+      UgolkiUI.options(variant,Corners.variants);
+      variant.value = room.variant;
+      variant.disabled = !room.isHost || playing;
+      variant.onchange = () => send('select',{variant:variant.value});
+      if (!room.guest) {
+        status.textContent = 'Waiting for your opponent';
+        return;
+      }
+      if (!playing && !done) add(root,'p','Host starts as White. Colors swap on rematch. Leave your corner by turn 40.');
+    } else add(root, 'p', rules[game]);
     const board = add(root, 'div', '', 'duel-board duel-' + game);
 
     if (done) {
@@ -65,7 +79,19 @@ function createArena(root, send) {
       if (!done) return;
     }
 
-    if (game === 'ttt') {
+    if (game === 'ugolki') {
+      const animate = seenGame === m.id && seenMoves + 1 === m.state.history.length;
+      seenGame = m.id;
+      seenMoves = m.state.history.length;
+      corners = UgolkiUI.mount(board, {
+        online:true, seat:me, me:me ^ m.white, offer:m.offer, state:m.state,
+        names:[names[m.white], names[1-m.white]], animate,
+        send:value=>send('move',value)
+      });
+      const records=add(root,'details','','ug-foot');
+      add(records,'summary','My online Ugolki record');
+      UgolkiUI.stats(records,'Online',room.corners);
+    } else if (game === 'ttt') {
       m.board.forEach((cell, i) => {
         const el = button(board, cell === null ? '' : 'XO'[cell], i, !myTurn || cell !== null);
         el.setAttribute('aria-label', 'Square ' + (i+1) + ' ' + (el.textContent || 'empty'));

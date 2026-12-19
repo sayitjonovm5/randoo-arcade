@@ -2,67 +2,6 @@
  * RANDOO ARCADE HUB - CONTROLLER, THEME ENGINE & ANIMATED CANVAS BACKGROUND
  */
 
-// Sound Synthesizer Engine
-class ArcadeAudio {
-  constructor() {
-    this.ctx = null;
-    this.isMuted = localStorage.getItem('randoo_sound_muted') === 'true';
-  }
-
-  init() {
-    if (!this.ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) this.ctx = new AudioCtx();
-    }
-  }
-
-  toggleMute() {
-    this.isMuted = !this.isMuted;
-    localStorage.setItem('randoo_sound_muted', this.isMuted ? 'true' : 'false');
-    return this.isMuted;
-  }
-
-  playPop() {
-    if (this.isMuted) return;
-    try {
-      this.init();
-      if (!this.ctx) return;
-      if (this.ctx.state === 'suspended') this.ctx.resume();
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(440, this.ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(880, this.ctx.currentTime + 0.08);
-      gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.08);
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start();
-      osc.stop(this.ctx.currentTime + 0.08);
-    } catch (e) {}
-  }
-
-  playClick() {
-    if (this.isMuted) return;
-    try {
-      this.init();
-      if (!this.ctx) return;
-      if (this.ctx.state === 'suspended') this.ctx.resume();
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(580, this.ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(320, this.ctx.currentTime + 0.05);
-      gain.gain.setValueAtTime(0.06, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.05);
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start();
-      osc.stop(this.ctx.currentTime + 0.05);
-    } catch (e) {}
-  }
-}
-
 // Animated Arcade Canvas Background
 class ArcadeBackgroundEngine {
   constructor(canvas) {
@@ -857,9 +796,22 @@ document.addEventListener('DOMContentLoaded', () => {
           topGame = gameNames[key] || topGame;
         }
       }
+      if ((currentUser?.corners?.played || 0) > maxPlayed) topGame = 'Ugolki';
       if (statFavoriteGame) statFavoriteGame.textContent = topGame;
     }
 
+    const cornerKey = 'randoo_corners_' + (currentUser?.id || 'guest');
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(cornerKey)) || {}; }
+    catch { /* A damaged replay should not prevent the arcade from loading. */ }
+    const online = currentUser?.corners;
+    if (online && JSON.stringify(online) !== JSON.stringify(saved.online)) {
+      try { localStorage.setItem(cornerKey, JSON.stringify({...saved, online})); }
+      catch { /* Online results remain available on the server. */ }
+    }
+    document.getElementById('cornerCount').textContent = (saved.stats?.played || 0) + (online?.played || 0);
+    totalPlayed += online?.played || 0;
+    totalWins += online?.wins || 0;
     if (statTotalPlayed) statTotalPlayed.textContent = totalPlayed;
     if (statTotalWins) statTotalWins.textContent = totalWins;
 
@@ -1356,12 +1308,27 @@ document.addEventListener('DOMContentLoaded', () => {
         method: 'POST', headers: getAuthHeaders(), credentials: 'include',
         signal: AbortSignal.timeout(action === 'status' ? 5000 : 10000),
         body: JSON.stringify({ action, code, game: picker.value, value,
-          id: room?.match?.id ?? null, moves: room?.match?.moves })
+          variant: room?.variant, id: room?.match?.id ?? null, moves: room?.match?.moves })
       });
       if (id !== requestId) return;
       control('Message').textContent = room && !data.room && action === 'status' ? 'Lobby closed or expired.' : '';
       arena.sync(data.serverTime, sent);
       room = data.room;
+      const corners = data.corners || room?.corners;
+      if (corners && currentUser && currentUser.corners?.played !== corners.played) {
+        currentUser.corners = corners;
+        renderStats();
+        fetchLeaderboard(activeLbSort);
+      }
+      if (room?.isHost && !room.game && sessionStorage.getItem('ugolki-invite')) {
+        sessionStorage.removeItem('ugolki-invite');
+        setTimeout(() => {
+          if (room?.isHost && !room.game) {
+            picker.value = 'ugolki';
+            requestRoom('select');
+          }
+        }, 0);
+      }
       if (room) control('Code').value = '';
     } catch (error) {
       if (id !== requestId) return;
@@ -1380,7 +1347,11 @@ document.addEventListener('DOMContentLoaded', () => {
   control('Login').onclick = () => openAuth('login');
   control('Create').onclick = () => requestRoom('create');
   control('Entry').onsubmit = event => { event.preventDefault(); requestRoom('join'); };
-  control('Leave').onclick = () => requestRoom('leave');
+  control('Leave').onclick = () => {
+    if (room?.game === 'ugolki' && room.match?.phase === 'playing' &&
+        !confirm('Leaving an active Ugolki game counts as a loss. Leave?')) return;
+    requestRoom('leave');
+  };
   control('Copy').onclick = async () => {
     try {
       await navigator.clipboard.writeText(room.code);

@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="art.css">
   <script src="art.js" defer></script>
+  <link rel="stylesheet" href="ugolki/corners.css">
 </head>
 <body>
   <!-- Animated Background Canvas -->
@@ -107,9 +108,9 @@
   <!-- Hero Section -->
   <main class="main-content">
     <section class="hero-section">
-      <div class="hero-badge"><img class="art" src="art/controller.svg" alt=""> Six arcade favorites</div>
+      <div class="hero-badge"><img class="art" src="art/controller.svg" alt=""> Seven arcade favorites</div>
       <h1 class="hero-title">Ready to <span class="gradient-text">play?</span></h1>
-      <p class="hero-subtitle">Pick a game for a solo round, or invite a friend to play all six.</p>
+      <p class="hero-subtitle">Pick a game for a solo round, or invite a friend to play all seven.</p>
 
       <!-- Global Stats Tracker Bar -->
       <div class="stats-bar" id="globalStatsBar">
@@ -157,8 +158,8 @@
       <!-- Filter & Search Controls -->
       <div class="filter-controls">
         <div class="filter-tabs" role="tablist">
-          <button class="filter-tab active" data-category="all" role="tab">All Games (6)</button>
-          <button class="filter-tab" data-category="strategy" role="tab">Strategy & Brain (4)</button>
+          <button class="filter-tab active" data-category="all" role="tab">All Games (7)</button>
+          <button class="filter-tab" data-category="strategy" role="tab">Strategy & Brain (5)</button>
           <button class="filter-tab" data-category="reflex" role="tab">Reflex & Speed (2)</button>
           <button class="filter-tab" data-category="luck" role="tab">Luck & Numbers (2)</button>
         </div>
@@ -172,6 +173,27 @@
     <!-- Game Showcase Grid -->
     <section class="games-section" aria-label="Games Collection">
       <div class="games-grid" id="gamesGrid">
+
+        <article class="game-card" data-category="strategy" data-game-id="ugolki">
+          <a href="ugolki/index.html" class="card-media" aria-label="Play Ugolki">
+            <img src="banner_ugolki.svg" class="card-img" alt="Ivory and plum pieces trading corners">
+            <span class="category-pill strategy">Strategy</span>
+            <div class="card-overlay"><span class="play-hint">Race across</span></div>
+          </a>
+          <div class="card-body">
+            <div class="card-header"><h2 class="card-title">Ugolki</h2><span class="game-badge hot">New</span></div>
+            <p class="card-desc">Race to the opposite corner. Chain jumps over friends and rivals in Corners (Уголки).</p>
+            <div class="card-tags">
+              <span class="tag"><img class="art" src="art/ugolki.svg" alt=""> Four variants</span>
+              <span class="tag"><img class="art" src="art/people.svg" alt=""> Local or online</span>
+              <span class="tag"><img class="art" src="art/robot.svg" alt=""> Five levels</span>
+            </div>
+            <div class="card-footer">
+              <div class="card-stat">Played: <span id="cornerCount">0</span></div>
+              <a class="play-btn" href="ugolki/index.html">Play Now <img class="art" src="art/arrow.svg" alt=""></a>
+            </div>
+          </div>
+        </article>
 
         <!-- 1. Rock Paper Scissors -->
         <article class="game-card" data-category="reflex strategy" data-game-id="rps">
@@ -365,7 +387,7 @@
         <div class="hero-badge"><img class="art" src="art/trophy.svg" alt=""> Hall of fame</div>
         <h2 class="section-title">Global <span class="gradient-text">Hall of Fame</span></h2>
         <p class="section-desc">
-          Rankings count Rock Paper Scissors, Tic-Tac-Toe, Number Guesser, and Hangman. Dice and Reaction are unranked.
+          Rankings count Rock Paper Scissors, Tic-Tac-Toe, Number Guesser, Hangman and verified online Ugolki games. Dice and Reaction are unranked.
         </p>
       </div>
 
@@ -486,6 +508,10 @@
     </div>
   </div>
 
+  <script src="audio.js"></script>
+  <script src="ugolki/rules.js"></script>
+  <script src="ugolki/ai.js"></script>
+  <script src="ugolki/board.js"></script>
   <script src="ranked-stats.js"></script>
   <script src="arena.js"></script>
   <script src="script.js"></script>

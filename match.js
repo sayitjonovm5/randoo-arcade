@@ -1,3 +1,4 @@
+const Corners = require('./frontend/ugolki/rules');
 const { randomInt, randomUUID } = require('node:crypto');
 
 const words = ['DOLPHIN', 'PENGUIN', 'ELEPHANT', 'KANGAROO', 'OCTOPUS', 'CHAMELEON',
@@ -6,7 +7,8 @@ const words = ['DOLPHIN', 'PENGUIN', 'ELEPHANT', 'KANGAROO', 'OCTOPUS', 'CHAMELE
 const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const invalid = { error: 'That move is no longer available.' };
 
-function advance({ game, match }, player, input, now) {
+function advance({ game, match, variant }, player, input, now) {
+  if (game === 'ugolki' && input.variant !== variant) return invalid;
   const other = 1 - player;
   if ((match?.id ?? null) !== input.id) return invalid;
   if (input.action === 'ready') {
@@ -17,6 +19,10 @@ function advance({ game, match }, player, input, now) {
 
     const m = { id: randomUUID(), phase: 'playing', moves: 0, turn: randomInt(2) };
     switch (game) {
+      case 'ugolki': {
+        const white = match?.white === undefined ? 0 : 1 - match.white;
+        return { ...m, white, turn: white, state: Corners.createInitialState({variant}), offer: null };
+      }
       case 'ttt': return { ...m, board: Array(9).fill(null) };
       case 'guess': return { ...m, secret: randomInt(1,101), low: 1, high: 100 };
       case 'hangman': return { ...m, secret: words[randomInt(words.length)], letters: '', points: [0,0], lives: 6 };
@@ -37,6 +43,28 @@ function advance({ game, match }, player, input, now) {
   }
   function compare(a,b) {
     return finish(a === b ? -1 : a > b ? 0 : 1);
+  }
+
+  if (game === 'ugolki') {
+    if (m.moves !== input.moves || !v || m.state.winner !== null) return invalid;
+    if (v.action === 'resign') {
+      m.state = Corners.end(m.state, other ^ m.white, 'Resignation');
+    } else if (v.action === 'offer' && m.offer === null) {
+      m.offer = player;
+    } else if (v.action === 'accept' && m.offer === other) {
+      m.state = Corners.end(m.state, -1, 'Agreed draw');
+    } else if (v.action === 'decline' && m.offer === other) {
+      m.offer = null;
+    } else {
+      if (v.action !== 'play' || m.turn !== player || !Corners.validateMove(m.state, v.path)) return invalid;
+      m.state = Corners.applyMove(m.state, v.path);
+      m.turn = m.white ^ m.state.turn;
+      if (m.offer === other) m.offer = null;
+    }
+    m.moves++;
+    if (m.state.winner === null) return m;
+    m.offer = null;
+    return finish(m.state.winner === -1 ? -1 : m.white ^ m.state.winner);
   }
 
   if (m.picks) {

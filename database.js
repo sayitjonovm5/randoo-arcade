@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const Corners = require('./frontend/ugolki/rules');
 const { normalize: rankedStats } = require('./frontend/ranked-stats');
 const DATA_RESET_VERSION = '2026-09-28-v2-clean-reset';
 
@@ -329,6 +330,7 @@ class EncryptedArcadeDB {
       avatar: user.avatar || null,
       createdAt: user.createdAt,
       lastActive: user.lastActive,
+      corners: user.corners,
       stats: rankedStats(user.stats)
     };
   }
@@ -376,6 +378,8 @@ class EncryptedArcadeDB {
     const now = Date.now();
     const rooms = (this.data.lobbies || []).filter(r => r.expires > now);
     let room = rooms.find(r => r.host === user.id || r.guest === user.id);
+    const activeCorners = room?.game === 'ugolki' && room.match?.phase === 'playing';
+    let completed;
     const conflict = error => ({ status: 409, error });
 
     if (action === 'create' || action === 'join') {
@@ -397,15 +401,24 @@ class EncryptedArcadeDB {
       if (!room || room.code !== code) return conflict('Lobby no longer available.');
       const index = rooms.indexOf(room);
       if (action === 'leave') {
+        if (activeCorners) {
+          const m = room.match;
+          completed = Corners.end(m.state, (room.host === user.id ? 1 : 0) ^ m.white, 'Player left');
+        }
         if (room.host === user.id) rooms.splice(index, 1);
         else rooms[index] = { ...room, guest: null, match: null };
         room = null;
       } else {
         if (room.host !== user.id) return { status: 403, error: 'Only the host can pick a game.' };
-        if (!['rps', 'ttt', 'guess', 'dice', 'hangman', 'rtt'].includes(game)) {
+        if (activeCorners) return conflict('Finish your Ugolki game first.');
+        if (!['rps', 'ttt', 'guess', 'dice', 'hangman', 'rtt', 'ugolki'].includes(game)) {
           return { status: 400, error: 'Choose an arcade game.' };
         }
-        room = { ...room, game, match: null };
+        const variant = game === 'ugolki' ? input.value?.variant ?? 'classic4' : undefined;
+        if (game === 'ugolki' && (typeof variant !== 'string' || !Object.hasOwn(Corners.variants, variant))) {
+          return conflict('Unknown variant.');
+        }
+        room = { ...room, game, variant, match: null };
         rooms[index] = room;
       }
     } else if (action === 'ready' || action === 'move') {
@@ -415,6 +428,7 @@ class EncryptedArcadeDB {
       const next = require('./match').advance(room, user.id === room.host ? 0 : 1, input, now);
       if (next.error) return conflict(next.error);
       const index = rooms.indexOf(room);
+      if (activeCorners && next.phase === 'done') completed = next.state;
       room = { ...room, match: next };
       rooms[index] = room;
     } else if (action !== 'status') {
@@ -423,15 +437,30 @@ class EncryptedArcadeDB {
 
     if (action !== 'status') {
       const previous = this.data.lobbies;
+      const users = this.data.users;
+      if (completed) {
+        const prior = previous.find(r => r.code === code);
+        this.data.users = users.map(u => {
+          const seat = [prior.host, prior.guest].indexOf(u.id);
+          if (seat < 0) return u;
+          const color = seat ^ prior.match.white;
+          const corners = Corners.record(u.corners, completed, color);
+          corners.last = {rules: completed.rules, history: completed.history, winner: completed.winner,
+            reason: completed.reason, color};
+          return {...u, corners};
+        });
+      }
       this.data.lobbies = rooms;
       if (!this.save()) {
+        this.data.users = users;
         this.data.lobbies = previous;
         throw new Error('Could not save lobby');
       }
     }
     const name = id => this.data.users.find(u => u.id === id)?.username;
-    return { room: room && {
-      code: room.code, game: room.game, expires: room.expires,
+    return { corners: completed || (!room && code && action === 'status') ? this.data.users.find(u=>u.id===user.id)?.corners : undefined, room: room && {
+      code: room.code, game: room.game, variant: room.variant, expires: room.expires,
+      corners: room.game === 'ugolki' ? this.data.users.find(u=>u.id===user.id)?.corners : undefined,
       match: require('./match').view(room, user.id === room.host ? 0 : 1),
       isHost: room.host === user.id, host: name(room.host), guest: name(room.guest)
     } || null };
@@ -440,8 +469,8 @@ class EncryptedArcadeDB {
   getLeaderboard(sortBy = 'wins', limit = 25) {
     const list = this.data.users.filter(u => !isBotUser(u)).map(u => {
       const stats = rankedStats(u.stats);
-      const completed = stats.totalPlayed || 0;
-      const wins = stats.totalWins || 0;
+      const completed = (stats.totalPlayed || 0) + (u.corners?.played || 0);
+      const wins = (stats.totalWins || 0) + (u.corners?.wins || 0);
       const winRate = completed > 0 ? Math.round((wins / completed) * 100) : 0;
 
       return {

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280">
+<defs>
+<pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2" fill="#553546" opacity=".16"/></pattern>
+<g id="pawn" stroke="#282341" stroke-width="6"><circle cy="6" r="32" fill="#282341"/><circle r="32"/><path d="M-20 -6Q-17 -19 -6 -20" stroke="#fff9e9" stroke-linecap="round" fill="none"/></g>
+<g id="star"><path d="M0 -24Q3 -3 21 0Q3 3 0 24Q-3 3 -21 0Q-3 -3 0 -24" fill="#ffcb45" stroke="#282341" stroke-width="4"/></g>
+</defs>
+<rect width="640" height="280" fill="#ff9c79"/>
+<path d="M0 242Q120 111 342 160T640 39V280H0" fill="#ffd47b"/>
+<path d="M0 0H228L0 202ZM640 280H420L640 94Z" fill="url(#dots)"/>
+<g transform="translate(320 140) rotate(-12)">
+<rect x="-140" y="-111" width="280" height="228" fill="#302544" opacity=".45" rx="28"/>
+<rect x="-140" y="-116" width="280" height="224" fill="#fff2cf" stroke="#fffdf1" stroke-width="10" rx="28"/>
+<path d="M-138 -15V-90Q-138 -114 -108 -114H29V-15ZM138 8V80Q138 106 110 106H-29V8Z" fill="#50c9b3"/>
+<rect x="-136" y="-112" width="272" height="216" fill="none" stroke="#282341" stroke-width="7" rx="24"/>
+<path d="M-68 -110V101M0 -110V101M68 -110V101M-133 -40H133M-133 32H133" stroke="#b48c75" opacity=".5" stroke-width="4"/>
+<g fill="#504566"><use href="#pawn" x="-99" y="-77"/><use href="#pawn" x="-29" y="-77"/><use href="#pawn" x="-99" y="-6"/></g>
+<g fill="#fffaf1"><use href="#pawn" x="101" y="64"/><use href="#pawn" x="31" y="64"/><use href="#pawn" x="101" y="-6"/></g>
+<path d="M-65 55L50 -65M-64 18V57H-26M13 -65H50V-28" stroke="#282341" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</g>
+<use href="#star" x="118" y="131"/><use href="#star" x="532" y="85"/><use href="#star" x="494" y="217"/>
+</svg>
