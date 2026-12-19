@@ -532,3 +532,28 @@
     gap: 0.3rem;
   }
 }
+
+.ug-link { display: block; margin: .35rem auto; }
+.ug .ug-result, .ug-final {
+  --result: #65e3ba;
+  background: var(--result);
+  color: #231d39;
+  text-align: center;
+  border: 3px solid #231d39;
+  border-radius: 22px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+.ug-result.loss, .ug-final.loss { --result: #ff957f; }
+.ug-result.draw, .ug-final.draw { --result: #ffcf59; }
+.ug .ug-result strong { display: block; font-size: 1.6rem; line-height: 1.25; }
+.ug .ug-final {
+  margin: auto;
+  width: min(390px, 88vw);
+  padding: 32px 18px;
+  box-shadow: 0 7px #231d39;
+}
+.ug-final::backdrop { background: rgb(22 14 43 / 68%); }
+.ug .ug-final strong { display: block; font-size: clamp(2rem, 9vw, 3.4rem); line-height: 1.1; }
+.ug .ug-final p { color: inherit; margin: 14px auto 22px; font-weight: 700; }
+.ug .ug-final button { margin: 4px; }

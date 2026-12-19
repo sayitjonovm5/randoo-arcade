@@ -421,6 +421,19 @@ class EncryptedArcadeDB {
         room = { ...room, game, variant, match: null };
         rooms[index] = room;
       }
+    } else if (action === 'signal') {
+      const { id, value } = input;
+      const host = room?.host === user.id;
+      if (!activeCorners || room.code !== code || room.match.id !== id ||
+          typeof value !== 'string' || value.length > 8192 || !value.startsWith('v=0') ||
+          (!host && (!room.offerSDP || input.version !== room.version))) {
+        return conflict('Invalid direct connection request.');
+      }
+      const update = host ? { offerSDP: value, answerSDP: null, version: crypto.randomUUID() }
+        : { answerSDP: value };
+      const index = rooms.indexOf(room);
+      room = { ...room, ...update };
+      rooms[index] = room;
     } else if (action === 'ready' || action === 'move') {
       if (!room || room.code !== code || !room.guest || !room.game || room.game !== game) {
         return conflict('Check your lobby and selected game.');
@@ -436,6 +449,13 @@ class EncryptedArcadeDB {
     }
 
     if (action !== 'status') {
+      // Drop connection details when a seat empties or a game ends.
+      const index = rooms.findIndex(r => r.code === code);
+      if (rooms[index]?.version && rooms[index].match?.phase !== 'playing') {
+        const { offerSDP, answerSDP, version, ...clean } = rooms[index];
+        rooms[index] = clean;
+        if (room) room = clean;
+      }
       const previous = this.data.lobbies;
       const users = this.data.users;
       if (completed) {
@@ -458,7 +478,9 @@ class EncryptedArcadeDB {
       }
     }
     const name = id => this.data.users.find(u => u.id === id)?.username;
-    return { corners: completed || (!room && code && action === 'status') ? this.data.users.find(u=>u.id===user.id)?.corners : undefined, room: room && {
+    const signal = room?.version ? { version: room.version,
+      sdp: room.host === user.id ? room.answerSDP : room.offerSDP } : undefined;
+    return { signal, corners: completed || (!room && code && action === 'status') ? this.data.users.find(u=>u.id===user.id)?.corners : undefined, room: room && {
       code: room.code, game: room.game, variant: room.variant, expires: room.expires,
       corners: room.game === 'ugolki' ? this.data.users.find(u=>u.id===user.id)?.corners : undefined,
       match: require('./match').view(room, user.id === room.host ? 0 : 1),

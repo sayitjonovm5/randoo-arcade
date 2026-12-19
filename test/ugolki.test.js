@@ -232,3 +232,30 @@ test('room restores board, commits results once and prevents offline score injec
   assert.equal(db.getLeaderboard()[1].totalWins, 0);
   assert.equal(post(b, 'leave').status, 409);
 });
+
+test('direct connection signals stay within active seats and expire on resignation', () => {
+  class Memory extends DB { init() {} save() { return true; } }
+  const db = new Memory();
+  const [host, guest, outsider] = ['North', 'South', 'West'].map(name => db.register(name,'testpass').token);
+  const {code} = db.lobby(host,{action:'create'}).room;
+  const post = (token,action,extra={}) => db.lobby(token,{action,code,game:'ugolki',variant:'classic4',...extra});
+  post(guest,'join');
+  post(host,'select');
+  post(host,'ready',{id:null});
+  const {id} = post(guest,'ready',{id:null}).room.match;
+  const offer = {id,value:'v=0 offer'};
+  assert.equal(post(outsider,'signal',offer).status,409);
+  assert.equal(post(guest,'signal',offer).status,409);
+  assert.equal(post(host,'signal',{...offer,id:'old'}).status,409);
+  const {signal} = post(host,'signal',offer);
+  assert.equal(signal.sdp,null);
+  assert.equal(post(guest,'status').signal.sdp,offer.value);
+  assert.equal(post(outsider,'status').signal,undefined);
+  const answer = {id,version:signal.version,value:'v=0 answer'};
+  post(guest,'signal',answer);
+  assert.equal(post(host,'status').signal.sdp,answer.value);
+  assert.equal(post(host,'status').room.match.moves,0);
+  post(host,'move',{id,moves:0,value:{action:'resign'}});
+  assert.equal(post(guest,'status').signal,undefined);
+  assert.equal(post(host,'signal',offer).status,409);
+});

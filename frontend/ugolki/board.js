@@ -379,6 +379,7 @@ const UgolkiUI = (() => {
       }
     }
 
+    let announced = config.announce === false || (!online && state.winner !== null);
     function draw() {
       if (disposed) return;
       const focused = root.querySelector('.ug-board')?.contains(document.activeElement);
@@ -419,7 +420,30 @@ const UgolkiUI = (() => {
               : !local && !online && me !== state.turn
                 ? ' is thinking…'
                 : ' to move');
-      el(left, 'div', turn, 'ug-status').setAttribute('role', 'status');
+      const status = el(left, 'div', turn, 'ug-status');
+      status.setAttribute('role', 'status');
+      if (done) {
+        const drawGame = state.winner === -1;
+        const outcome = drawGame ? 'draw' : local || state.winner === me ? 'win' : 'loss';
+        const title = drawGame ? 'Draw' : local ? colors[state.winner] + ' wins!' :
+          outcome === 'win' ? 'You won!' : 'You lost';
+        status.classList.add('ug-result', outcome);
+        status.prepend(el(status, 'strong', title));
+        if (!announced) {
+          announced = true;
+          const dialog = el(left, 'dialog', '', 'ug-final ' + outcome);
+          dialog.setAttribute('aria-label', title);
+          el(dialog, 'strong', title);
+          el(dialog, 'p', turn);
+          button(dialog, 'View board', () => dialog.close(), 'ug-primary');
+          if (online) button(dialog, 'Rematch', () => {
+            dialog.close();
+            root.closest('#arena')?.querySelector('.duel-ready')?.click();
+          });
+          else if (config.rematch) button(dialog, 'Rematch', config.rematch);
+          dialog.showModal();
+        }
+      }
       el(left, 'div', '', 'ug-board').setAttribute('aria-label', 'Ugolki board');
       grid(s, path);
       if (focused) root.querySelector('[tabindex="0"]').focus({ preventScroll: true });

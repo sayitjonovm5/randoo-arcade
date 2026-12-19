@@ -37,3 +37,9 @@ The harness alternates colors, reuses the seed for each pair and defaults to a 1
 MCTS scored 10 wins, 4 losses and 2 draws, so Expert uses MCTS. At 100 ms per side on Diagonal 3×3, Medium beat Easy 6–0. Hard and Medium split 3–3 with White winning every game. Expert beat Hard 4–1 with one draw. These small, short-budget samples guide defaults and do not establish a strength rating.
 
 Browser defaults from Beginner through Expert are 100, 250, 750, 2000 and 5000 ms. Budgets are soft because an evaluation may finish after the deadline. A worker failure or timeout triggers a quick legal fallback. Restarting or leaving terminates the worker.
+
+## Direct multiplayer
+
+With Fast direct moves enabled, the browsers negotiate a WebRTC data channel after the match starts. This uses Google STUN and can reveal your network address to the other player. Clear the checkbox before readying up for server-only play. Signaling details are stored in the lobby during play and removed on completion or departure. There is no TURN relay. During setup, after a disconnect, or on restrictive networks, ordinary server polling continues.
+
+Direct moves are provisional. Each browser validates the path, turn, match and revision, and waits for server confirmation before submitting a queued reply. Only the server decides results and updates records. The connection label above the board shows which path is available.

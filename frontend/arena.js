@@ -9,7 +9,7 @@ function createArena(root, send) {
   };
   const hands = ['[rock] Rock', '[paper] Paper', '[scissors] Scissors'];
   const dice = ['[die1]','[die2]','[die3]','[die4]','[die5]','[die6]'];
-  let previous, cueTimer, offset = 0, corners, seenGame, seenMoves;
+  let previous, cueTimer, offset = 0, corners, resultId;
 
   function add(parent, tag, text, cls = '') {
     const el = document.createElement(tag);
@@ -28,6 +28,7 @@ function createArena(root, send) {
   function render(room) {
     const key = JSON.stringify(room);
     if (previous === key) { corners?.recover(); return; }
+    const showingResult = !!root.querySelector('dialog[open]');
     corners?.dispose();
     corners = null;
     previous = key;
@@ -55,6 +56,16 @@ function createArena(root, send) {
         status.textContent = 'Waiting for your opponent';
         return;
       }
+      if (!playing && !done) {
+        const label = add(root, 'label', '');
+        const direct = add(label, 'input', '');
+        direct.type = 'checkbox';
+        direct.checked = sessionStorage.getItem('ug-direct') !== 'off';
+        direct.disabled = !!m?.ready?.[me];
+        direct.onchange = () => sessionStorage.setItem('ug-direct', direct.checked ? 'on' : 'off');
+        label.append(' Fast direct moves (shares your IP with your opponent via WebRTC, uses Google STUN).');
+      }
+      if (playing) add(root, 'small', '', 'ug-link');
       if (!playing && !done) add(root,'p','Host starts as White. Colors swap on rematch. Leave your corner by turn 40.');
     } else add(root, 'p', rules[game]);
     const board = add(root, 'div', '', 'duel-board duel-' + game);
@@ -80,12 +91,11 @@ function createArena(root, send) {
     }
 
     if (game === 'ugolki') {
-      const animate = seenGame === m.id && seenMoves + 1 === m.state.history.length;
-      seenGame = m.id;
-      seenMoves = m.state.history.length;
+      const announce = done && (resultId !== m.id || showingResult);
+      if (done) resultId = m.id;
       corners = UgolkiUI.mount(board, {
         online:true, seat:me, me:me ^ m.white, offer:m.offer, state:m.state,
-        names:[names[m.white], names[1-m.white]], animate,
+        names:[names[m.white], names[1-m.white]], announce,
         send:value=>send('move',value)
       });
       const records=add(root,'details','','ug-foot');

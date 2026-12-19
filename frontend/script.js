@@ -1243,9 +1243,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const arena = createArena(document.getElementById('arena'), requestRoom);
   let account, room, requestId = 0, poll;
+  let preview, queued, early, previewUntil;
+  const link = createCornerLink(body => apiFetch('/api/lobby', {
+    method:'POST', headers:getAuthHeaders(), credentials:'include',
+    signal:AbortSignal.timeout(5000), body:JSON.stringify(body)
+  }), receiveCorner);
+
+  function receiveCorner(move) {
+    if (changingRoom) { early = move; return; }
+    if (preview || queued) return;
+    const next = previewCorner(room, move, false);
+    if (!next) return;
+    preview = next;
+    previewUntil = Date.now() + 2500;
+    renderRoom();
+    clearTimeout(poll);
+    poll = setTimeout(() => requestRoom('status'), 100);
+  }
+
   function setLobbyAccount(id) {
     if (account === id) return;
     account = id;
+    preview = queued = early = null;
+    link.close();
     clearTimeout(poll);
     requestId++;
     room = null;
@@ -1263,7 +1283,8 @@ document.addEventListener('DOMContentLoaded', () => {
     control('Hint').textContent = !isHttp ? 'Open Randoo online to use multiplayer.'
       : !account ? 'Sign in to host or join a private lobby.'
       : 'Create a private room or enter an invite code.';
-    arena.render(room);
+    arena.render(queued?.next || preview || room);
+    link.label();
     if (!room) return;
     control('Hint').textContent = (room.isHost ? 'Share your code and pick a game.' : 'The host picks the game.')
       + ' Closes at ' + new Date(room.expires).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
@@ -1275,6 +1296,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function roomDelay() {
+    if (preview) return 80;
     if (document.hidden) return 3000;
     if (!room.guest || !room.game) return 1200;
     const m = room.match;
@@ -1292,6 +1314,21 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   async function requestRoom(action, value) {
+    // A very quick reply can precede the opponent's database commit.
+    // Keep it local until the exact expected position is confirmed.
+    if (preview && action === 'move') {
+      const move = {id:preview.match.id, moves:preview.match.moves, path:value?.path};
+      const next = value?.action === 'play' && previewCorner(preview, move, true);
+      queued = {value, next};
+      if (next) {
+        link.send(move);
+        arena.render(next);
+        link.label();
+      }
+      arena.busy(true);
+      return;
+    }
+    if (action !== 'status') preview = queued = null;
     clearTimeout(poll);
     changingRoom = action !== 'status';
     const id = ++requestId;
@@ -1304,6 +1341,15 @@ document.addEventListener('DOMContentLoaded', () => {
       arena.busy(true);
     }
     try {
+      if (action === 'move' && room.game === 'ugolki' && value?.action === 'play') {
+        const move = {id:room.match.id, moves:room.match.moves, path:value.path};
+        const next = previewCorner(room, move, true);
+        if (next) {
+          link.send(move);
+          arena.render(next);
+          link.label();
+        }
+      }
       const data = await apiFetch('/api/lobby', {
         method: 'POST', headers: getAuthHeaders(), credentials: 'include',
         signal: AbortSignal.timeout(action === 'status' ? 5000 : 10000),
@@ -1314,6 +1360,18 @@ document.addEventListener('DOMContentLoaded', () => {
       control('Message').textContent = room && !data.room && action === 'status' ? 'Lobby closed or expired.' : '';
       arena.sync(data.serverTime, sent);
       room = data.room;
+      link.sync(room, data.signal);
+      if (preview) {
+        const expected = preview.match;
+        const current = room?.match;
+        if (current?.id !== expected.id || current.phase !== 'playing' ||
+            current.moves >= expected.moves || Date.now() >= previewUntil) {
+          if (current?.id !== expected.id || current.phase !== 'playing' ||
+              current.moves !== expected.moves ||
+              JSON.stringify(current.state.history) !== JSON.stringify(expected.state.history)) queued = null;
+          preview = null;
+        }
+      }
       const corners = data.corners || room?.corners;
       if (corners && currentUser && currentUser.corners?.played !== corners.played) {
         currentUser.corners = corners;
@@ -1332,13 +1390,26 @@ document.addEventListener('DOMContentLoaded', () => {
       if (room) control('Code').value = '';
     } catch (error) {
       if (id !== requestId) return;
+      if (preview && Date.now() >= previewUntil) preview = queued = null;
       control('Message').textContent = error.message;
     } finally {
       if (id === requestId) {
         changingRoom = false;
-        arena.busy(false);
+        if (early) {
+          const move = early;
+          early = null;
+          receiveCorner(move);
+        }
+        if (queued && !preview) {
+          const reply = queued.value;
+          queued = null;
+          requestRoom('move', reply);
+          return;
+        }
+        arena.busy(!!queued);
         buttons.forEach(button => button.disabled = false);
         renderRoom();
+        clearTimeout(poll);
         if (room) poll = setTimeout(() => requestRoom('status'), roomDelay());
       }
     }
