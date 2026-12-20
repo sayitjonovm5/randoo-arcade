@@ -475,6 +475,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     updateStats();
 
+    if (getTargetWins() === Infinity) {
+      showMatchResult(document.body, result === 'tie' ? 'draw' : result,
+        'You chose ' + playerChoice + '. The computer chose ' + cpuChoice + '.');
+    }
     // Check Match Completion in Best of 3 / Best of 5
     const target = getTargetWins();
     if (target !== Infinity && (playerScore >= target || cpuScore >= target)) {
@@ -482,6 +486,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const isPlayerWin = playerScore >= target;
 
       setTimeout(() => {
+        if (!isMatchOver) return;
+        showMatchResult(document.body, isPlayerWin ? 'win' : 'loss',
+          'You ' + playerScore + ' vs Computer ' + cpuScore, resetMatch);
         if (isPlayerWin) {
           confetti.burst(120);
           audio.playWin();

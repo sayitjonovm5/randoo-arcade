@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="art.css">
   <script src="art.js" defer></script>
   <link rel="stylesheet" href="ugolki/corners.css">
+  <link rel="stylesheet" href="result.css">
 </head>
 <body>
   <!-- Animated Background Canvas -->
@@ -88,11 +89,11 @@
             <div class="user-dropdown-stats">
               <div class="drop-stat">
                 <span class="drop-stat-val" id="dropStatWins">0</span>
-                <span class="drop-stat-lbl">Wins</span>
+                <span class="drop-stat-lbl">Ranked wins</span>
               </div>
               <div class="drop-stat">
                 <span class="drop-stat-val" id="dropStatPlayed">0</span>
-                <span class="drop-stat-lbl">Played</span>
+                <span class="drop-stat-lbl">Ranked matches</span>
               </div>
             </div>
             <div class="user-dropdown-divider"></div>
@@ -116,15 +117,15 @@
       <div class="stats-bar" id="globalStatsBar">
         <div class="stat-card">
           <img class="art" src="art/controller.svg" alt=""><span class="stat-value" id="statTotalPlayed">0</span>
-          <span class="stat-label">Games Played</span>
+          <span class="stat-label">Ranked matches</span>
         </div>
         <div class="stat-card">
           <img class="art" src="art/trophy.svg" alt=""><span class="stat-value" id="statTotalWins">0</span>
-          <span class="stat-label">Total Victories</span>
+          <span class="stat-label">Ranked wins</span>
         </div>
         <div class="stat-card">
-          <img class="art" src="art/crown.svg" alt=""><span class="stat-value" id="statFavoriteGame">Rock Paper Scissors</span>
-          <span class="stat-label">Top Played</span>
+          <img class="art" src="art/crown.svg" alt=""><span class="stat-value" id="statRating">--</span>
+          <span class="stat-label">Elo rating</span>
         </div>
       </div>
 
@@ -387,18 +388,19 @@
         <div class="hero-badge"><img class="art" src="art/trophy.svg" alt=""> Hall of fame</div>
         <h2 class="section-title">Global <span class="gradient-text">Hall of Fame</span></h2>
         <p class="section-desc">
-          Rankings count Rock Paper Scissors, Tic-Tac-Toe, Number Guesser, Hangman and verified online Ugolki games. Dice and Reaction are unranked.
+          Only online Tic-Tac-Toe, Hangman and Ugolki count. Start at 1,000 Elo. Beat stronger players to earn more. Solo practice and casual games never change your rating.
         </p>
       </div>
 
+      <div id="rankedBreakdown" hidden></div>
       <div class="leaderboard-card">
         <div class="leaderboard-toolbar">
           <div class="lb-tabs" role="tablist">
-            <button class="lb-tab active" data-sort="wins" role="tab" aria-selected="true">
-              <span><img class="art" src="art/trophy.svg" alt=""></span> Victories
+            <button class="lb-tab active" data-sort="rating" role="tab" aria-selected="true">
+              <span><img class="art" src="art/trophy.svg" alt=""></span> Rating
             </button>
-            <button class="lb-tab" data-sort="played" role="tab" aria-selected="false">
-              <span><img class="art" src="art/controller.svg" alt=""></span> Games Played
+            <button class="lb-tab" data-sort="wins" role="tab" aria-selected="false">
+              <span><img class="art" src="art/controller.svg" alt=""></span> Wins
             </button>
           </div>
           <button id="refreshLbBtn" class="action-btn small" title="Refresh Leaderboard">
@@ -412,8 +414,8 @@
               <tr>
                 <th class="col-rank">Rank</th>
                 <th class="col-player">Player</th>
-                <th class="col-wins">Total Wins</th>
-                <th class="col-played">Played</th>
+                <th class="col-wins">Rating</th>
+                <th class="col-played" title="Wins, draws, losses">W / D / L</th>
                 <th class="col-rate">Win Rate</th>
               </tr>
             </thead>
@@ -424,9 +426,9 @@
           <div id="leaderboardEmpty" class="lb-empty hidden">
             <div class="lb-empty-badge"><img class="art" src="art/trophy.svg" alt=""></div>
             <h3 class="lb-empty-title">Leaderboard is Waiting for Champions!</h3>
-            <p class="lb-empty-subtitle">Create a nickname and play a ranked game to claim the first spot.</p>
+            <p class="lb-empty-subtitle">Finish an online match in Tic-Tac-Toe, Hangman or Ugolki to appear here.</p>
             <button type="button" id="emptyLbJoinBtn" class="action-btn register-btn lb-empty-cta">
-              <span><img class="art" src="art/spark.svg" alt=""></span> Create Account &amp; Claim Spot
+              <span><img class="art" src="art/spark.svg" alt=""></span> Play online
             </button>
           </div>
           <div id="leaderboardLoading" class="lb-loading hidden">Loading scores...</div>
@@ -515,6 +517,7 @@
   <script src="ranked-stats.js"></script>
   <script src="direct.js"></script>
   <script src="arena.js"></script>
+  <script src="result.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

@@ -386,6 +386,8 @@ document.addEventListener('DOMContentLoaded', () => {
       sound.playVictory();
       confetti.burst(100);
       recordGuessGamePlayed(true);
+      showMatchResult(document.body, 'win', 'You found ' + secret + ' in ' + attempts +
+        (attempts === 1 ? ' guess.' : ' guesses.'), initGame);
 
     } else if (val < secret) {
       // Too Low

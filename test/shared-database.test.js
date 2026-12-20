@@ -80,7 +80,7 @@ test('independent instances share accounts, sessions and rankings without lost w
     ]);
     for (const instance of [a, b, createDatabaseService({ pool })]) {
       const list = await instance.getLeaderboard();
-      assert.deepEqual(list.map(p => [p.username, p.totalPlayed, p.totalWins]), [['Bob', 6, 4], ['Alice', 5, 3]]);
+      assert.deepEqual(list.map(p => [p.username, p.totalPlayed, p.totalWins]), [['Alice', 1, 1], ['Bob', 1, 0]]);
       assert.equal(list[0].bestReactionMs, undefined);
     }
     await assert.rejects(a.register('alice', 'password-3'), /already taken/);
@@ -126,6 +126,7 @@ test('leaderboard strictly excludes bots from rankings and user count', async t 
     stats: { totalPlayed: 20, totalWins: 15, games: { rps: { played: 20, wins: 15 } } }
   });
 
+  for (const user of db.data.users) user.corners = { played: 1, wins: 1 };
   const leaderboard = db.getLeaderboard();
   assert.equal(leaderboard.length, 1);
   assert.equal(leaderboard[0].username, 'RealPlayer');

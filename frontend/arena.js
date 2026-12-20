@@ -59,6 +59,8 @@ function createArena(root, send) {
       if (!playing && !done) add(root,'p','Host starts as White. Colors swap on rematch. Leave your corner by turn 40.');
     } else add(root, 'p', rules[game]);
     if (!playing) {
+      const ranked = ['ttt','hangman','ugolki'].includes(game);
+      add(root, 'p', ranked ? 'Ranked match. Leaving during play counts as a loss.' : 'Casual match. Your rating stays the same.');
       const label = add(root, 'label', '');
       const direct = add(label, 'input', '');
       direct.type = 'checkbox';
@@ -92,6 +94,24 @@ function createArena(root, send) {
       btn.onclick = () => send('ready');
       if (ready[1-me]) add(root, 'p', names[1-me] + ' is ready.');
       if (!done) return;
+    }
+
+    if (done && game !== 'ugolki') {
+      const outcome = m.winner === -1 ? 'draw' : m.winner === me ? 'win' : 'loss';
+      status.className = 'duel-outcome ' + outcome;
+      status.textContent = outcome === 'draw' ? 'Draw' : outcome === 'win' ? 'You won!' : 'You lost';
+      const detail = {
+        ttt: m.line ? 'Three in a row for ' + 'XO'[m.winner] : 'All nine squares filled',
+        guess: 'The number was ' + m.last,
+        hangman: m.word + ' / ' + m.points?.[me] + ' to ' + m.points?.[1-me] + ' points',
+        rps: ['Rock','Paper','Scissors'][m.picks?.[me]] + ' vs ' + ['Rock','Paper','Scissors'][m.picks?.[1-me]],
+        dice: 'You rolled ' + m.picks?.[me] + '. Your opponent rolled ' + m.picks?.[1-me] + '.',
+        rtt: m.falseStart !== undefined ? names[m.falseStart] + ' tapped early' : 'Winning tap reached the server in ' + m.picks?.[m.winner] + ' ms'
+      };
+      if (resultId !== m.id || showingResult) {
+        resultId = m.id;
+        showMatchResult(root, outcome, detail[game], () => send('ready'));
+      }
     }
 
     if (game === 'ugolki') {

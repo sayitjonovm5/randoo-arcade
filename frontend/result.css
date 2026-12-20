@@ -1,0 +1,38 @@
+dialog.match-result, #arena .duel-outcome {
+  --tone: #65e3ba;
+  background: var(--tone);
+  color: #231d39;
+  text-align: center;
+  border: 3px solid #231d39;
+  border-radius: 22px;
+  overflow-wrap: anywhere;
+  padding: 12px;
+}
+dialog.match-result.loss, #arena .duel-outcome.loss { --tone: #ff957f; }
+dialog.match-result.draw, #arena .duel-outcome.draw { --tone: #ffcf59; }
+#arena .duel-outcome { font-size: 1.55rem; }
+dialog.match-result {
+  margin: auto;
+  width: min(390px, 88vw);
+  padding: 32px 18px;
+  box-sizing: border-box;
+  box-shadow: 0 7px #231d39;
+  font: 700 1rem/1.4 var(--font-main, sans-serif);
+}
+dialog.match-result::backdrop { background: rgb(22 14 43 / 68%); }
+dialog.match-result strong { display: block; font-size: clamp(2rem, 9vw, 3.4rem); line-height: 1.1; }
+dialog.match-result p, #arena dialog.match-result p { color: inherit; margin: 14px auto 22px; }
+dialog.match-result button, #arena dialog.match-result button {
+  cursor: pointer;
+  margin: 4px;
+  min-height: 46px;
+  padding: 8px 16px;
+  background: #fff8e9;
+  color: #231d39;
+  border: 2px solid #231d39;
+  border-radius: 12px;
+  box-shadow: 0 3px #231d39;
+  font: inherit;
+}
+dialog.match-result button + button, #arena dialog.match-result button + button { background: #ffca45; }
+dialog.match-result button:hover { transform: translateY(-2px); }

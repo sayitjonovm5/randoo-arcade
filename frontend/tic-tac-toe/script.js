@@ -346,6 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
       paintLabel(statusIcon, '[tie]');
       statusText.textContent = "It's a Draw!";
       audio.playDraw();
+      showMatchResult(document.body, 'draw', 'All nine squares are filled.', startNewGame);
       recordTTTPlayed(false);
       return;
     }
@@ -374,6 +375,9 @@ document.addEventListener('DOMContentLoaded', () => {
     winningLine.setAttribute('y2', y2);
     winningLine.classList.remove('hidden');
 
+    const local = opponentSelect.value === 'pvp';
+    showMatchResult(document.body, local || winner === humanSymbol ? 'win' : 'loss',
+      winner + ' made three in a row.', startNewGame, local ? 'Player ' + winner + ' wins!' : undefined);
     // Status text
     if (opponentSelect.value === 'pvp') {
       paintLabel(statusIcon, '[crown]');

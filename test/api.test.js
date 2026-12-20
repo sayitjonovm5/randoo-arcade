@@ -36,7 +36,7 @@ test('API keeps both players and prefers explicit sessions over stale cookies', 
       const response = await fetch(base + '/api/leaderboard');
       assert.equal(response.headers.get('cache-control'), 'no-store');
       const { leaderboard } = await response.json();
-      assert.deepEqual(leaderboard.map(p => [p.username, p.totalWins]), [['Alice', 2], ['Bob', 0]]);
+      assert.deepEqual(leaderboard, [], 'practice sessions never qualify for rankings');
     }
     assert.equal((await post('/api/login', { username: 'Alice', password: 'wrong-password' })).status, 401);
   } finally {

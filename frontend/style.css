@@ -2195,3 +2195,19 @@ body {
 #arena .duel-keys button { width: 44px; padding: 0; }
 #arena .duel-rtt button { width: 100%; min-height: 150px; font-size: 1.5rem; touch-action: manipulation; }
 #arena .duel-rtt button:not(.duel-hit) { background: #7c263b; color: white; }
+
+#rankedBreakdown:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+#rankedBreakdown div {
+  display: grid;
+  gap: 4px;
+  border: 2px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-card);
+  padding: 16px;
+}
+#rankedBreakdown span { color: var(--text-muted); font-size: .9rem; }

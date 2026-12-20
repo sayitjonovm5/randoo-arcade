@@ -450,7 +450,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       setTimeout(() => {
         paintLabel(modalIcon, '[party]');
-        modalTitle.textContent = 'Victorious!';
+        modalTitle.textContent = 'You won!';
         modalDesc.textContent = 'Awesome detective work! You guessed all letters.';
         solutionWord.textContent = currentWord;
         modalStreak.textContent = streak;
@@ -470,7 +470,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       setTimeout(() => {
         paintLabel(modalIcon, '[skull]');
-        modalTitle.textContent = 'Gallows Fell!';
+        modalTitle.textContent = 'You lost';
         modalDesc.textContent = 'Out of lives! Better luck on the next mystery word.';
         solutionWord.textContent = currentWord;
         modalStreak.textContent = '0';

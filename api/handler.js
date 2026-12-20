@@ -259,7 +259,7 @@ async function dispatchApiRequest(req, res) {
 
   // 8. GET /api/leaderboard (Public Leaderboard)
   if (req.method === 'GET' && apiPath === '/api/leaderboard') {
-    const sortBy = (parsedUrl.query && parsedUrl.query.sort) || 'wins';
+    const sortBy = parsedUrl.query?.sort === 'wins' ? 'wins' : 'rating';
     const limit = parseInt(parsedUrl.query && parsedUrl.query.limit, 10) || 25;
     const leaderboard = await db.getLeaderboard(sortBy, limit);
     sendJson(res, 200, { ok: true, sortBy, leaderboard });

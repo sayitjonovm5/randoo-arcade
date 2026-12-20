@@ -455,7 +455,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // State
   let currentUser = null;
-  let activeLbSort = 'wins';
+  let activeLbSort = 'rating';
   let authMode = 'login';
   let currentTheme = localStorage.getItem('randoo_theme') || 'light';
 
@@ -487,7 +487,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Stats Display Elements
   const statTotalPlayed = document.getElementById('statTotalPlayed');
   const statTotalWins = document.getElementById('statTotalWins');
-  const statFavoriteGame = document.getElementById('statFavoriteGame');
+  const statRating = document.getElementById('statRating');
   const statCardRPS = document.querySelector('#statCardRPS span');
   const statCardTTT = document.querySelector('#statCardTTT span');
   const statCardGuess = document.querySelector('#statCardGuess span');
@@ -676,9 +676,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      const profile = getArcadeProfile();
-      if (dropStatWins) dropStatWins.textContent = currentUser.stats?.totalWins || profile.totalWins || 0;
-      if (dropStatPlayed) dropStatPlayed.textContent = currentUser.stats?.totalPlayed || profile.totalPlayed || 0;
+      if (dropStatWins) dropStatWins.textContent = currentUser.competition?.wins || 0;
+      if (dropStatPlayed) dropStatPlayed.textContent = currentUser.competition?.played || 0;
     } else {
       if (guestAuthActions) guestAuthActions.classList.remove('hidden');
       if (authBtn) {
@@ -757,19 +756,29 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderStats() {
     const profile = getArcadeProfile();
 
-    let totalPlayed = profile.totalPlayed || 0;
-    let totalWins = profile.totalWins || 0;
-
+    const ranked = currentUser?.competition;
+    const totalPlayed = ranked?.played || 0;
+    const totalWins = ranked?.wins || 0;
+    statRating.textContent = totalPlayed ? ranked.rating : '--';
+    const panel = document.getElementById('rankedBreakdown');
+    panel.hidden = !currentUser;
+    panel.replaceChildren();
+    if (currentUser) {
+      for (const [id, name] of Object.entries({ttt:'Tic-Tac-Toe',hangman:'Hangman',ugolki:'Ugolki'})) {
+        const score = ranked?.games?.[id];
+        const card = document.createElement('div');
+        const title = document.createElement('strong');
+        title.textContent = name;
+        const record = document.createElement('span');
+        record.textContent = score?.played
+          ? score.wins + ' wins / ' + score.draws + ' draws / ' + score.losses + ' losses'
+          : 'No ranked matches yet';
+        card.append(title,record);
+        panel.append(card);
+      }
+    }
     if (profile.games) {
       const g = profile.games;
-      let calculatedPlayed = (g.rps?.played || 0) + (g.ttt?.played || 0) + (g.guess?.played || 0) + 
-                             (g.hangman?.played || 0);
-      let calculatedWins = (g.rps?.wins || 0) + (g.ttt?.wins || 0) + (g.guess?.wins || 0) + 
-                           (g.hangman?.wins || 0);
-
-      totalPlayed = calculatedPlayed;
-      totalWins = calculatedWins;
-
       if (statCardRPS) statCardRPS.textContent = g.rps?.played || 0;
       if (statCardTTT) statCardTTT.textContent = g.ttt?.played || 0;
       if (statCardGuess) statCardGuess.textContent = g.guess?.played || 0;
@@ -781,23 +790,6 @@ document.addEventListener('DOMContentLoaded', () => {
         statCardRTT.textContent = rttBest ? `${Math.round(rttBest)} ms` : '--';
       }
 
-      const gameNames = {
-        rps: 'Rock Paper Scissors',
-        ttt: 'Tic-Tac-Toe',
-        guess: 'Number Guesser',
-        hangman: 'Hangman Quest'
-      };
-
-      let maxPlayed = 0;
-      let topGame = totalPlayed > 0 ? 'Rock Paper Scissors' : '--';
-      for (const [key, val] of Object.entries(g)) {
-        if (RankedStats.games.includes(key) && val.played > maxPlayed) {
-          maxPlayed = val.played;
-          topGame = gameNames[key] || topGame;
-        }
-      }
-      if ((currentUser?.corners?.played || 0) > maxPlayed) topGame = 'Ugolki';
-      if (statFavoriteGame) statFavoriteGame.textContent = topGame;
     }
 
     const cornerKey = 'randoo_corners_' + (currentUser?.id || 'guest');
@@ -810,8 +802,7 @@ document.addEventListener('DOMContentLoaded', () => {
       catch { /* Online results remain available on the server. */ }
     }
     document.getElementById('cornerCount').textContent = (saved.stats?.played || 0) + (online?.played || 0);
-    totalPlayed += online?.played || 0;
-    totalWins += online?.wins || 0;
+
     if (statTotalPlayed) statTotalPlayed.textContent = totalPlayed;
     if (statTotalWins) statTotalWins.textContent = totalWins;
 
@@ -908,7 +899,8 @@ document.addEventListener('DOMContentLoaded', () => {
   if (emptyLbJoinBtn) {
     emptyLbJoinBtn.addEventListener('click', () => {
       audio.playPop();
-      openAuth('register');
+      if (currentUser) document.getElementById('lobby').scrollIntoView({block:'center'});
+      else openAuth('login');
     });
   }
 
@@ -1061,11 +1053,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Online rankings always come from the shared server database.
   let leaderboardRequest = 0;
-  async function fetchLeaderboard(sort = 'wins') {
+  async function fetchLeaderboard(sort = 'rating') {
     activeLbSort = sort;
     const request = ++leaderboardRequest;
     if (window.location.protocol === 'file:') {
-      renderLeaderboardRows(vault.getLeaderboard(sort));
+      renderLeaderboardRows([]);
       return;
     }
     if (leaderboardLoading) {
@@ -1131,8 +1123,8 @@ document.addEventListener('DOMContentLoaded', () => {
               ${youBadge}
             </div>
           </td>
-          <td class="col-wins wins-cell" data-label="Wins"><strong>${p.totalWins}</strong></td>
-          <td class="col-played" data-label="Played">${p.totalPlayed}</td>
+          <td class="col-wins wins-cell" data-label="Rating"><strong>${p.rating ?? 1000}</strong></td>
+          <td class="col-played" data-label="W / D / L">${p.totalWins} / ${p.draws || 0} / ${p.losses || 0}</td>
           <td class="col-rate rate-cell" data-label="Win rate">
             <span class="win-rate-pill">
               <span>${winRate}%</span>
@@ -1394,6 +1386,12 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       if (id !== requestId) return;
       control('Message').textContent = room && !data.room && action === 'status' ? 'Lobby closed or expired.' : '';
+      const abandoned = room?.match?.phase === 'playing' && (!data.room || !data.room.guest);
+      if (abandoned && currentUser && data.competition?.played > (currentUser.competition?.played || 0)) {
+        const won = data.competition.wins > (currentUser.competition?.wins || 0);
+        showMatchResult(document.body, won ? 'win' : 'loss',
+          won ? 'Your opponent left the ranked match.' : 'You left the ranked match.');
+      }
       arena.sync(data.serverTime, sent);
       room = data.room;
       receiptKey = data.receiptKey;
@@ -1411,8 +1409,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
       const corners = data.corners || room?.corners;
-      if (corners && currentUser && currentUser.corners?.played !== corners.played) {
-        currentUser.corners = corners;
+      if (currentUser && data.competition && currentUser.competition?.played !== data.competition.played) {
+        currentUser.competition = data.competition;
+        if (corners) currentUser.corners = corners;
         renderStats();
         fetchLeaderboard(activeLbSort);
       }
@@ -1457,8 +1456,8 @@ document.addEventListener('DOMContentLoaded', () => {
   control('Create').onclick = () => requestRoom('create');
   control('Entry').onsubmit = event => { event.preventDefault(); requestRoom('join'); };
   control('Leave').onclick = () => {
-    if (room?.game === 'ugolki' && room.match?.phase === 'playing' &&
-        !confirm('Leaving an active Ugolki game counts as a loss. Leave?')) return;
+    if (['ttt','hangman','ugolki'].includes(room?.game) && room.match?.phase === 'playing' &&
+        !confirm('Leaving a ranked game counts as a loss. Leave?')) return;
     requestRoom('leave');
   };
   control('Copy').onclick = async () => {
@@ -1473,6 +1472,6 @@ document.addEventListener('DOMContentLoaded', () => {
   renderRoom();
   checkSession();
   renderStats();
-  fetchLeaderboard('wins');
+  fetchLeaderboard('rating');
 });
 
