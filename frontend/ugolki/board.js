@@ -448,7 +448,15 @@ const UgolkiUI = (() => {
       grid(s, path);
       if (focused) root.querySelector('[tabindex="0"]').focus({ preventScroll: true });
       const actions = el(left, 'div', '', 'ug-actions');
-      if (path.length > 1) button(actions, 'End turn', () => commit(path), 'ug-primary');
+      if (path.length > 1) {
+        status.textContent = 'Jump again or end turn';
+        const endTurn = button(actions, 'End turn', () => commit(path), 'ug-primary ug-end-turn');
+        // Keep the next landing squares visible on short screens.
+        const board = left.querySelector('.ug-board');
+        if (endTurn.getBoundingClientRect().bottom - board.getBoundingClientRect().top < innerHeight - 80) {
+          endTurn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+      }
       if (path.length || hint.length)
         button(actions, 'Cancel', () => {
           path = [];

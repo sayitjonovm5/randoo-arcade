@@ -294,6 +294,35 @@
   gap: 0.4rem;
   margin-top: 0.85rem;
 }
+/* Give the optional stop its own row directly under the board. */
+.ug .ug-actions .ug-end-turn,
+#lobby .ug .ug-actions .ug-end-turn {
+  flex: 0 0 100%;
+  min-height: 54px;
+  scroll-margin-bottom: 12px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #ffca45;
+  color: #231d39;
+  border: 3px solid #231d39;
+  box-shadow: 0 4px #231d39;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.ug-end-turn::before {
+  content: '';
+  width: 17px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 0 0 4px 4px;
+  transform: translateY(-2px) rotate(-45deg);
+}
+.ug-end-turn:enabled:active {
+  transform: translateY(3px);
+}
 .ug button:disabled {
   opacity: 0.55;
   cursor: default;
