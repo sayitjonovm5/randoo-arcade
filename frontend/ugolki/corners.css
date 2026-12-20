@@ -563,6 +563,8 @@
 }
 
 .ug-link { display: block; margin: .35rem auto; }
+#arena .duel-activity { min-height: 1.5em; font-weight: 800; color: var(--accent-cyan); }
+#arena .duel-activity:has(+ .duel-ugolki), #arena .duel-activity:has(+ .duel-ttt) { display: none; }
 .ug .ug-result, .ug-final {
   --result: #65e3ba;
   background: var(--result);

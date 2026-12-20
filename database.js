@@ -379,7 +379,7 @@ class EncryptedArcadeDB {
     const rooms = (this.data.lobbies || []).filter(r => r.expires > now);
     let room = rooms.find(r => r.host === user.id || r.guest === user.id);
     const activeCorners = room?.game === 'ugolki' && room.match?.phase === 'playing';
-    let completed;
+    let completed, receipt;
     const conflict = error => ({ status: 409, error });
 
     if (action === 'create' || action === 'join') {
@@ -394,7 +394,7 @@ class EncryptedArcadeDB {
       } else {
         const target = rooms.find(r => r.code === code);
         if (!target || target.guest) return conflict('This code is invalid, expired or full.');
-        room = { ...target, guest: user.id };
+        room = { ...target, guest: user.id, pairing: crypto.randomUUID() };
         rooms[rooms.indexOf(target)] = room;
       }
     } else if (action === 'leave' || action === 'select') {
@@ -406,7 +406,7 @@ class EncryptedArcadeDB {
           completed = Corners.end(m.state, (room.host === user.id ? 1 : 0) ^ m.white, 'Player left');
         }
         if (room.host === user.id) rooms.splice(index, 1);
-        else rooms[index] = { ...room, guest: null, match: null };
+        else rooms[index] = { ...room, guest: null, match: null, receiptKeys: undefined };
         room = null;
       } else {
         if (room.host !== user.id) return { status: 403, error: 'Only the host can pick a game.' };
@@ -418,13 +418,13 @@ class EncryptedArcadeDB {
         if (game === 'ugolki' && (typeof variant !== 'string' || !Object.hasOwn(Corners.variants, variant))) {
           return conflict('Unknown variant.');
         }
-        room = { ...room, game, variant, match: null };
+        room = { ...room, game, variant, match: null, receiptKeys: undefined };
         rooms[index] = room;
       }
     } else if (action === 'signal') {
       const { id, value } = input;
       const host = room?.host === user.id;
-      if (!activeCorners || room.code !== code || room.match.id !== id ||
+      if (room?.match?.phase !== 'playing' || room.code !== code || room.match.id !== id ||
           typeof value !== 'string' || value.length > 8192 || !value.startsWith('v=0') ||
           (!host && (!room.offerSDP || input.version !== room.version))) {
         return conflict('Invalid direct connection request.');
@@ -443,6 +443,19 @@ class EncryptedArcadeDB {
       const index = rooms.indexOf(room);
       if (activeCorners && next.phase === 'done') completed = next.state;
       room = { ...room, match: next };
+      if (room.game !== 'ugolki' && next.phase === 'playing' && action === 'ready') {
+        room.receiptKeys = [0, 1].map(() => crypto.randomBytes(32).toString('hex'));
+      }
+      // Relay only public states. A hidden simultaneous pick must never leave the server
+      // through a receipt. Each player receives only their own verification key.
+      if (action === 'move' && room.receiptKeys &&
+          (next.phase === 'done' || game === 'guess' || game === 'hangman')) {
+        const recipient = room.host === user.id ? 1 : 0;
+        const payload = JSON.stringify(require('./match').view(room, recipient));
+        const tag = crypto.createHmac('sha256', room.receiptKeys[recipient]).update(payload).digest('base64');
+        receipt = {payload, tag};
+      }
+      if (next.phase === 'done') delete room.receiptKeys;
       rooms[index] = room;
     } else if (action !== 'status') {
       return { status: 400, error: 'Unknown lobby action.' };
@@ -480,8 +493,9 @@ class EncryptedArcadeDB {
     const name = id => this.data.users.find(u => u.id === id)?.username;
     const signal = room?.version ? { version: room.version,
       sdp: room.host === user.id ? room.answerSDP : room.offerSDP } : undefined;
-    return { signal, corners: completed || (!room && code && action === 'status') ? this.data.users.find(u=>u.id===user.id)?.corners : undefined, room: room && {
-      code: room.code, game: room.game, variant: room.variant, expires: room.expires,
+    const receiptKey = room?.receiptKeys?.[room.host === user.id ? 0 : 1];
+    return { signal, receiptKey, receipt, corners: completed || (!room && code && action === 'status') ? this.data.users.find(u=>u.id===user.id)?.corners : undefined, room: room && {
+      code: room.code, game: room.game, variant: room.variant, expires: room.expires, pairing: room.pairing,
       corners: room.game === 'ugolki' ? this.data.users.find(u=>u.id===user.id)?.corners : undefined,
       match: require('./match').view(room, user.id === room.host ? 0 : 1),
       isHost: room.host === user.id, host: name(room.host), guest: name(room.guest)

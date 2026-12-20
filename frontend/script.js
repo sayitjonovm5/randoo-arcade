@@ -1243,16 +1243,50 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const arena = createArena(document.getElementById('arena'), requestRoom);
   let account, room, requestId = 0, poll;
-  let preview, queued, early, previewUntil;
-  const link = createCornerLink(body => apiFetch('/api/lobby', {
+  let preview, queued, early, previewUntil, receiptKey;
+  const link = createMatchLink(body => apiFetch('/api/lobby', {
     method:'POST', headers:getAuthHeaders(), credentials:'include',
     signal:AbortSignal.timeout(5000), body:JSON.stringify(body)
-  }), receiveCorner);
+  }), receiveMove);
 
-  function receiveCorner(move) {
+  function showActivity(move, mine) {
+    const text = activityText(room, move, mine);
+    const tag = document.querySelector('#arena .duel-activity');
+    if (!text || !tag || tag.textContent === text) return false;
+    tag.textContent = text;
+    setTimeout(() => { if (tag.textContent === text) tag.textContent = ''; }, 2500);
+    return true;
+  }
+
+  async function receiveReceipt(receipt) {
+    const snapshot = room;
+    if (!receiptKey || changingRoom || snapshot.match.phase !== 'playing') return;
+    const next = await verifyMatchReceipt(receiptKey, receipt);
+    if (!next || room !== snapshot || changingRoom || next.id !== room.match.id) return;
+    if (next.phase !== 'done' && next.moves <= room.match.moves) return;
+    // A poll that began before the receipt can still carry an older board.
+    requestId++;
+    clearTimeout(poll);
+    preview = queued = early = null;
+    room = {...room, match:next};
+    arena.busy(false);
+    renderRoom();
+    poll = setTimeout(() => requestRoom('status'), roomDelay());
+  }
+
+  function receiveMove(move) {
+    if (!room || room.match?.id !== move.id) return;
+    if (move.receipt) return receiveReceipt(move.receipt);
+    if (room.game !== 'ttt' && room.game !== 'ugolki') {
+      if (showActivity(move, false) && !changingRoom) {
+        clearTimeout(poll);
+        poll = setTimeout(() => requestRoom('status'), 90);
+      }
+      return;
+    }
     if (changingRoom) { early = move; return; }
     if (preview || queued) return;
-    const next = previewCorner(room, move, false);
+    const next = previewMove(room, move, false);
     if (!next) return;
     preview = next;
     previewUntil = Date.now() + 2500;
@@ -1265,6 +1299,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (account === id) return;
     account = id;
     preview = queued = early = null;
+    receiptKey = null;
     link.close();
     clearTimeout(poll);
     requestId++;
@@ -1304,6 +1339,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (m?.ready?.[me]) return 200;
     if (m?.phase !== 'playing') return 800;
     if (room.game === 'rtt') return 200;
+    if (room.game === 'rps' || room.game === 'dice') return 150;
     const waiting = m.locked ? m.locked[me] : m.turn !== me;
     return waiting ? 140 : 1000;
   }
@@ -1315,10 +1351,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function requestRoom(action, value) {
     // A very quick reply can precede the opponent's database commit.
-    // Keep it local until the exact expected position is confirmed.
+    // Only submit it once the server confirms the expected position.
     if (preview && action === 'move') {
-      const move = {id:preview.match.id, moves:preview.match.moves, path:value?.path};
-      const next = value?.action === 'play' && previewCorner(preview, move, true);
+      const move = publicMove(preview, value);
+      const next = previewMove(preview, move, true);
       queued = {value, next};
       if (next) {
         link.send(move);
@@ -1341,14 +1377,14 @@ document.addEventListener('DOMContentLoaded', () => {
       arena.busy(true);
     }
     try {
-      if (action === 'move' && room.game === 'ugolki' && value?.action === 'play') {
-        const move = {id:room.match.id, moves:room.match.moves, path:value.path};
-        const next = previewCorner(room, move, true);
+      if (action === 'move' && room?.match?.phase === 'playing') {
+        const move = publicMove(room, value);
+        const next = previewMove(room, move, true);
         if (next) {
           link.send(move);
           arena.render(next);
           link.label();
-        }
+        } else if (showActivity(move, true)) link.send(move);
       }
       const data = await apiFetch('/api/lobby', {
         method: 'POST', headers: getAuthHeaders(), credentials: 'include',
@@ -1360,6 +1396,8 @@ document.addEventListener('DOMContentLoaded', () => {
       control('Message').textContent = room && !data.room && action === 'status' ? 'Lobby closed or expired.' : '';
       arena.sync(data.serverTime, sent);
       room = data.room;
+      receiptKey = data.receiptKey;
+      if (data.receipt) link.send({id:room.match.id, receipt:data.receipt});
       link.sync(room, data.signal);
       if (preview) {
         const expected = preview.match;
@@ -1368,7 +1406,7 @@ document.addEventListener('DOMContentLoaded', () => {
             current.moves >= expected.moves || Date.now() >= previewUntil) {
           if (current?.id !== expected.id || current.phase !== 'playing' ||
               current.moves !== expected.moves ||
-              JSON.stringify(current.state.history) !== JSON.stringify(expected.state.history)) queued = null;
+              JSON.stringify(current.board || current.state.history) !== JSON.stringify(expected.board || expected.state.history)) queued = null;
           preview = null;
         }
       }
@@ -1398,7 +1436,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (early) {
           const move = early;
           early = null;
-          receiveCorner(move);
+          receiveMove(move);
         }
         if (queued && !preview) {
           const reply = queued.value;

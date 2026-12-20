@@ -56,24 +56,28 @@ function createArena(root, send) {
         status.textContent = 'Waiting for your opponent';
         return;
       }
-      if (!playing && !done) {
-        const label = add(root, 'label', '');
-        const direct = add(label, 'input', '');
-        direct.type = 'checkbox';
-        direct.checked = sessionStorage.getItem('ug-direct') !== 'off';
-        direct.disabled = !!m?.ready?.[me];
-        direct.onchange = () => sessionStorage.setItem('ug-direct', direct.checked ? 'on' : 'off');
-        label.append(' Fast direct moves (shares your IP with your opponent via WebRTC, uses Google STUN).');
-      }
-      if (playing) add(root, 'small', '', 'ug-link');
       if (!playing && !done) add(root,'p','Host starts as White. Colors swap on rematch. Leave your corner by turn 40.');
     } else add(root, 'p', rules[game]);
+    if (!playing) {
+      const label = add(root, 'label', '');
+      const direct = add(label, 'input', '');
+      direct.type = 'checkbox';
+      direct.checked = sessionStorage.getItem('ug-direct') !== 'off';
+      direct.disabled = !!m?.ready?.[me];
+      direct.onchange = () => sessionStorage.setItem('ug-direct', direct.checked ? 'on' : 'off');
+      label.append(' Fast direct moves (shares your IP with your opponent via WebRTC, uses Google STUN).');
+    }
+    if (playing) {
+      add(root, 'small', '', 'ug-link');
+      const activity = add(root, 'div', '', 'duel-activity');
+      activity.setAttribute('role', 'status');
+    }
     const board = add(root, 'div', '', 'duel-board duel-' + game);
 
     if (done) {
       status.textContent = m.winner === -1 ? 'Draw' : m.winner === me ? 'You won!' : names[m.winner] + ' won';
     } else if (playing) {
-      status.textContent = m.locked ? (m.locked[me] ? 'Waiting for ' + names[1-me] :
+      status.textContent = m.checking ? 'Checking result…' : m.locked ? (m.locked[me] ? 'Waiting for ' + names[1-me] :
         m.locked[1-me] ? 'Opponent locked in' : 'Make your move') :
         myTurn ? 'Your turn' : names[m.turn] + '’s turn';
     } else {
@@ -105,15 +109,6 @@ function createArena(root, send) {
       m.board.forEach((cell, i) => {
         const el = button(board, cell === null ? '' : 'XO'[cell], i, !myTurn || cell !== null);
         el.setAttribute('aria-label', 'Square ' + (i+1) + ' ' + (el.textContent || 'empty'));
-        if (!el.disabled) {
-          el.onclick = () => {
-            // Paint immediately. The next response confirms or replaces this mark.
-            el.textContent = 'XO'[me];
-            el.disabled = true;
-            previous = null;
-            send('move', i);
-          };
-        }
         if (m.line?.includes(i)) el.className = 'duel-hit';
       });
     } else if (game === 'guess') {
